@@ -1,3 +1,3 @@
 window.APP_CONFIG = Object.freeze({
-  affiliateId: "MON-ID-20",
+  affiliateId: "ideescadeau0b-20",
 });
