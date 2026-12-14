@@ -65,7 +65,11 @@ function loadCatalogue() {
         if (!Array.isArray(catalogue) || catalogue.some((idea) => !idea.id || !idea.nom)) {
           throw new Error("Le fichier du catalogue n’a pas le format attendu.");
         }
-        return catalogue;
+        const linkedIdeas = catalogue.filter((idea) => getAffiliateProductUrl(idea));
+        if (!linkedIdeas.length) {
+          throw new Error("Le catalogue ne contient aucun lien affilié valide.");
+        }
+        return linkedIdeas;
       })
       .catch((error) => {
         cataloguePromise = undefined;
@@ -73,49 +77,6 @@ function loadCatalogue() {
       });
   }
   return cataloguePromise;
-}
-
-function getSelectedLabels(name) {
-  return [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((input) =>
-    input.closest("label").textContent.trim(),
-  );
-}
-
-function getOptionLabel(name) {
-  const select = form.elements.namedItem(name);
-  return select.options[select.selectedIndex].textContent.trim();
-}
-
-function getReason(idea, preferences) {
-  const matchingInterests = idea.interets.filter((interest) =>
-    preferences.interets.includes(interest),
-  );
-  const interestLabels = new Map(
-    [...form.querySelectorAll('input[name="interets"]:checked')].map((input) => [
-      input.value,
-      input.closest("label").textContent.trim(),
-    ]),
-  );
-  const reasons = [];
-
-  if (matchingInterests.length) {
-    const matchedLabels = matchingInterests
-      .map((interest) => interestLabels.get(interest) ?? interest)
-      .map((label) => `« ${label} »`)
-      .join(", ")
-      .replace(/, ([^,]*)$/, " et $1");
-    reasons.push(`Parce que tu as sélectionné ${matchedLabels}.`);
-  } else {
-    reasons.push(
-      `Une idée qui correspond au lien choisi : ${getOptionLabel("relation").toLowerCase()}.`,
-    );
-  }
-
-  if (preferences.occasion && idea.occasions.includes(preferences.occasion)) {
-    reasons.push(`Pour marquer l’occasion « ${getOptionLabel("occasion").toLowerCase()} ».`);
-  }
-
-  return reasons.join(" ");
 }
 
 function getWideningMessage(widening) {
@@ -130,6 +91,43 @@ function getWideningMessage(widening) {
     messages.push("On a élargi à d’autres intérêts pour trouver davantage d’idées.");
   }
   return messages.join(" ");
+}
+
+function getAffiliateProductUrl(idea) {
+  if (typeof idea.lienAmazon !== "string" || idea.lienAmazon.trim() === "") {
+    return null;
+  }
+
+  let url;
+  try {
+    url = new URL(idea.lienAmazon);
+  } catch {
+    console.error(`Lien Amazon invalide pour l’idée « ${idea.id} ».`);
+    return null;
+  }
+
+  const isSecureAmazonUrl =
+    url.protocol === "https:" && !url.username && !url.password && !url.port;
+  const isAmazonShortLink =
+    url.hostname === "link.amazon" &&
+    /^\/[A-Z0-9]{9}$/i.test(url.pathname) &&
+    !url.search &&
+    !url.hash;
+  const isAmazonCanada = ["amazon.ca", "www.amazon.ca"].includes(url.hostname);
+  const isProductPage =
+    /^\/(?:dp|gp\/(?:product|aw\/d))\/[A-Z0-9]{10}(?:\/|$)/i.test(url.pathname);
+  const hasAffiliateTag =
+    url.searchParams.get("tag") === window.APP_CONFIG.affiliateId;
+
+  if (
+    !isSecureAmazonUrl ||
+    (!isAmazonShortLink && !(isAmazonCanada && isProductPage && hasAffiliateTag))
+  ) {
+    console.error(`Lien produit Amazon non valide pour l’idée « ${idea.id} ».`);
+    return null;
+  }
+
+  return url.href;
 }
 
 function createIdeaCard(idea, preferences) {
@@ -161,23 +159,16 @@ function createIdeaCard(idea, preferences) {
   description.textContent = idea.description;
   card.append(description);
 
-  const reason = document.createElement("p");
-  reason.className = "gift-card__reason";
-  reason.textContent = getReason(idea, preferences);
-  card.append(reason);
-
-  const link = document.createElement("a");
-  link.className = "gift-card__link";
-  const affiliateId = window.APP_CONFIG.affiliateId;
-  const search = new URLSearchParams({
-    k: idea.motsCles,
-    tag: affiliateId,
-  });
-  link.href = `https://www.amazon.ca/s?${search.toString()}`;
-  link.target = "_blank";
-  link.rel = "sponsored noopener";
-  link.textContent = "Voir les options";
-  card.append(link);
+  const productUrl = getAffiliateProductUrl(idea);
+  if (productUrl) {
+    const link = document.createElement("a");
+    link.className = "gift-card__link";
+    link.href = productUrl;
+    link.target = "_blank";
+    link.rel = "sponsored noopener";
+    link.textContent = "Voir le produit";
+    card.append(link);
+  }
 
   return card;
 }

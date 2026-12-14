@@ -47,20 +47,26 @@ Ajoute ou modifie une idée dans ce fichier, sans virgule après le dernier
 budgets sont des estimations par tranche, pas des prix garantis. Vérifie les
 consignes d’âge et de sécurité du fabricant pour les idées destinées aux enfants.
 
+Le champ facultatif `lienAmazon` peut contenir un lien direct vers un produit
+Amazon.ca avec l’identifiant de suivi configuré, ou un lien court HTTPS de la
+forme `https://link.amazon/XXXXXXXXX` généré dans les outils Partenaires
+Amazon. Les liens courts sont conservés tels quels; vérifie qu’ils ont été
+créés dans ton compte et qu’ils redirigent vers le bon produit. Les autres
+domaines et formats ne sont pas acceptés. Sans lien valide, aucun bouton n’est
+affiché : le site ne remplace pas ce lien par une recherche Amazon.
+Le catalogue publié ne contient que les idées avec un lien affilié valide; seules
+celles-ci sont proposées par le générateur. Le catalogue complet de 800 idées
+demeure dans les fichiers Numbers et Excel de consultation.
+
 Le classeur `data/catalogue-cadeaux.xlsx` est un export de consultation; le site
 ne le lit pas. Le JSON demeure la référence utilisée par le générateur.
 
 ## Configurer les liens Amazon.ca
 
-L’identifiant de partenaire est centralisé dans `js/config.js` :
-
-```js
-affiliateId: "MON-ID-20",
-```
-
-`MON-ID-20` est un exemple provisoire et ne permet pas de toucher de commissions.
-Remplace-le seulement par l’identifiant associé à un compte accepté au Programme
-Partenaires Amazon.ca. Vérifie les exigences à jour dans la
+L’identifiant de suivi Amazon.ca est centralisé dans `js/config.js`. Utilise
+uniquement l’identifiant fourni dans ton compte Partenaires Amazon.ca. Les
+commissions dépendent de l’admissibilité du compte et des achats; vérifie les
+exigences à jour dans la
 [documentation officielle du programme](https://associates.amazon.ca/help/operating/agreement?language=fr_CA)
 et adapte la page `pages/mentions-affiliation.html` à ta situation réelle.
 
@@ -70,7 +76,7 @@ et adapte la page `pages/mentions-affiliation.html` à ta situation réelle.
 - `pages/confidentialite.html` décrit le traitement local des réponses et les
   limites liées à l’hébergement et aux liens externes.
 - `pages/mentions-affiliation.html` présente les règles de transparence et le
-  statut provisoire de l’identifiant.
+  fonctionnement des liens affiliés.
 - `pages/guides-cadeaux.html` regroupe les guides éditoriaux du site.
 - `pages/guide-choisir-un-cadeau.html` propose des conseils originaux.
 - Les autres pages `pages/guide-*.html` approfondissent des occasions et des

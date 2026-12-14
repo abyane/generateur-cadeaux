@@ -507,17 +507,6 @@ button:disabled {
   line-height: 1.55;
 }
 
-.gift-card__reason {
-  margin: 0;
-  padding: 0.7rem 0.8rem;
-  border-left: 3px solid var(--color-sky);
-  border-radius: 0 0.5rem 0.5rem 0;
-  background: var(--color-sky-soft);
-  color: #4b5565;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
 .gift-card__link {
   display: inline-flex;
   min-height: 44px;
@@ -561,11 +550,6 @@ button:disabled {
 .results-actions button {
   width: auto;
   margin-top: 0;
-}
-
-.results-transparency {
-  margin: 0.85rem 0 0;
-  font-size: 0.9rem;
 }
 
 .button-secondary {
