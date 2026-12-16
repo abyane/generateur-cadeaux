@@ -605,3 +605,48 @@ button:disabled {
 .guide-picks .gift-card h3 {
   font-size: 1.05rem;
 }
+
+.consent-banner {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.8rem 2rem rgb(35 70 111 / 18%);
+}
+
+.consent-banner p {
+  flex: 1 1 320px;
+  margin: 0;
+  color: #4b5565;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.consent-banner__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.consent-banner button {
+  width: auto;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0.55rem 1.1rem;
+}
+
+.consent-reset {
+  width: auto;
+  margin-top: 0;
+}
