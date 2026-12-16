@@ -16,6 +16,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
     <link rel="apple-touch-icon" href="/favicon.png">
     <link rel="stylesheet" href="../css/styles.css">
+    <script src="../js/statistiques.js"></script>
   </head>
   <body>
     <main class="content-page">
@@ -42,9 +43,20 @@
 
         <h2>Témoins et statistiques</h2>
         <p>
-          Cette version n’intègre aucun témoin publicitaire, outil d’analyse d’audience
-          ou service de suivi. Elle télécharge le catalogue local du projet afin
-          d’afficher les idées.
+          Le site n’intègre aucun témoin publicitaire. Avec ton accord seulement,
+          il utilise Google Analytics pour mesurer la fréquentation de façon
+          globale : pages consultées, provenance des visites, type d’appareil.
+          Ces données nous aident à améliorer les guides et ne servent pas à
+          t’identifier. Tant que tu n’as pas accepté, Google Analytics n’est pas
+          chargé. Consulte la
+          <a href="https://policies.google.com/privacy?hl=fr-CA" rel="noopener" target="_blank">politique de confidentialité de Google</a>.
+        </p>
+        <p>
+          Ton choix (accepter ou refuser) est mémorisé dans le stockage local de
+          ton navigateur pour ne pas te le redemander à chaque page.
+        </p>
+        <p>
+          <button type="button" class="button-secondary consent-reset" onclick="gererTemoinsStatistiques()">Modifier mon choix de témoins</button>
         </p>
 
         <h2>Hébergement et liens externes</h2>
