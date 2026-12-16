@@ -650,3 +650,20 @@ button:disabled {
   width: auto;
   margin-top: 0;
 }
+
+.seasonal-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--color-cream);
+  color: var(--color-cream-ink);
+  font-size: 0.95rem;
+}
+
+.seasonal-note a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
