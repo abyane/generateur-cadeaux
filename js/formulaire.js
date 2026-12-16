@@ -257,3 +257,16 @@ restartButton.addEventListener("click", () => {
   clearResults();
   form.elements.namedItem("relation").focus();
 });
+
+// Pré-remplit le formulaire depuis l'adresse, ex. index.html?occasion=noel&budget=25-50
+(function prefillFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  for (const name of ["relation", "age", "budget", "occasion"]) {
+    const value = params.get(name);
+    const field = form.elements.namedItem(name);
+    if (!value || !field) continue;
+    if ([...field.options].some((option) => option.value === value)) {
+      field.value = value;
+    }
+  }
+})();
