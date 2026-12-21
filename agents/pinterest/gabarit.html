@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Gabarit d’épingle Pinterest</title>
+<!--
+  Gabarit 1000 x 1500 utilisé par rendre-images.mjs.
+  Le script injecte window.EPINGLE (une entrée de epingles.json) puis appelle dessiner().
+  Thèmes : noel, creme, valentin, prestige.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1000px; height: 1500px; overflow: hidden; }
+  body { font-family: "Inter", system-ui, sans-serif; }
+  .epingle { position: relative; width: 1000px; height: 1500px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 120px 80px 0; }
+  .deco { position: absolute; inset: 0; pointer-events: none; }
+  .badge { position: relative; font-weight: 800; font-size: 34px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 16px 36px; border-radius: 999px; }
+  h1 { position: relative; margin-top: 44px; text-align: center; font-weight: 900; font-size: 92px;
+    line-height: 1.04; letter-spacing: -2.5px; text-wrap: balance; }
+  .sous { position: relative; margin-top: 30px; text-align: center; font-weight: 600; font-size: 40px; line-height: 1.25; text-wrap: balance; }
+  .carte { position: relative; margin-top: 64px; width: 100%; border-radius: 36px; padding: 40px 64px; }
+  .carte li { list-style: none; display: flex; align-items: center; gap: 26px; font-weight: 700; font-size: 42px;
+    padding: 24px 0; border-bottom: 3px dashed var(--trait); }
+  .carte li:last-child { border-bottom: 0; }
+  .carte li::before { content: "★"; font-size: 40px; color: var(--etoile); flex: none; }
+  .cta { position: absolute; left: 150px; right: 150px; bottom: 140px; border-radius: 28px; padding: 30px 20px 26px;
+    text-align: center; }
+  .cta b { display: block; font-weight: 900; font-size: 50px; letter-spacing: -0.5px; }
+  .cta span { display: block; margin-top: 8px; font-weight: 600; font-size: 31px; }
+
+  /* Noël : vert, or et rouge */
+  .t-noel { background: radial-gradient(ellipse at 50% 30%, #23674a 0%, #154a33 55%, #0e3624 100%); color: #fff; }
+  .t-noel .badge { background: #f4c542; color: #154a33; }
+  .t-noel .sous { color: #f6e7b0; }
+  .t-noel .carte { background: #fffaf0; color: #1d2a3a; border: 6px solid #d4a72c; --trait: #e5d8b5; --etoile: #c8282f; }
+  .t-noel .cta { background: #c8282f; color: #fff; box-shadow: 0 14px 40px rgba(0,0,0,.3); }
+
+  /* Crème : toute l’année */
+  .t-creme { background: linear-gradient(170deg, #fbf6ee 0%, #f3e8d6 100%); color: #173d2e; }
+  .t-creme .badge { background: #173d2e; color: #fbf6ee; }
+  .t-creme .sous { color: #b5542c; }
+  .t-creme .carte { background: #fff; color: #173d2e; border: 5px solid #173d2e; box-shadow: 14px 14px 0 #e0a458; --trait: #ead9bd; --etoile: #b5542c; }
+  .t-creme .cta { background: #b5542c; color: #fff; }
+
+  /* Saint-Valentin : rose et rouge */
+  .t-valentin { background: linear-gradient(165deg, #fde4e8 0%, #f6b3c0 60%, #ec8ea2 100%); color: #6b0f22; }
+  .t-valentin .badge { background: #b3123a; color: #fff; }
+  .t-valentin .sous { color: #8e1d36; }
+  .t-valentin .carte { background: #fff; color: #4a0a18; border: 5px solid #fff; box-shadow: 0 18px 50px rgba(150,20,60,.25); --trait: #f6cdd6; --etoile: #d81b4a; }
+  .t-valentin .cta { background: #8e0f2c; color: #fff; box-shadow: 0 14px 40px rgba(120,10,40,.3); }
+
+  /* Prestige : noir et or */
+  .t-prestige { background: radial-gradient(ellipse at 50% 25%, #2a2622 0%, #141210 60%, #0a0908 100%); color: #f5ecd7; }
+  .t-prestige .badge { background: transparent; color: #d9b46a; border: 3px solid #d9b46a; }
+  .t-prestige h1 { color: #f1d593; }
+  .t-prestige .sous { color: #cfc4ad; font-weight: 500; }
+  .t-prestige .carte { background: rgba(255,255,255,.04); color: #f5ecd7; border: 3px solid #d9b46a; --trait: rgba(217,180,106,.35); --etoile: #d9b46a; }
+  .t-prestige .cta { background: linear-gradient(90deg, #b8893b, #f1d593, #b8893b); color: #141210; }
+</style>
+</head>
+<body>
+<div class="epingle" id="epingle">
+  <svg class="deco" id="deco" viewBox="0 0 1000 1500" aria-hidden="true"></svg>
+  <div class="badge" id="badge"></div>
+  <h1 id="titre"></h1>
+  <p class="sous" id="sous"></p>
+  <ul class="carte" id="points"></ul>
+  <div class="cta"><b>trouveuncadeau.com</b><span>+ générateur d’idées gratuit</span></div>
+</div>
+<script>
+  // Nombre pseudo-aléatoire stable, pour que la même épingle donne toujours la même image.
+  function hasard(graine) {
+    let s = 0;
+    for (const c of graine) s = (s * 31 + c.charCodeAt(0)) >>> 0;
+    return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  }
+
+  const decors = {
+    noel(r) {
+      const couleurs = ["#e63946", "#f4c542", "#7cc6fe", "#ffffff", "#5fd28a"];
+      let svg = '<path d="M-20 40 Q 125 110 250 50 T 500 50 T 750 50 T 1020 40" fill="none" stroke="#0b2618" stroke-width="5"/>';
+      for (let i = 0; i < 16; i++) {
+        const x = 20 + i * 64, y = 62 + Math.sin(i * 0.8) * 18;
+        svg += `<rect x="${x - 8}" y="${y - 8}" width="16" height="12" rx="3" fill="#c9a227"/>`;
+        svg += `<ellipse cx="${x}" cy="${y + 22}" rx="17" ry="24" fill="${couleurs[i % 5]}"/>`;
+      }
+      for (let i = 0; i < 40; i++) svg += `<circle cx="${r() * 1000}" cy="${130 + r() * 1150}" r="${2 + r() * 4}" fill="#fff" opacity="${0.25 + r() * 0.4}"/>`;
+      svg += '<path d="M0 1430 Q 250 1390 500 1425 T 1000 1410 V1500 H0 Z" fill="#f4f7fb"/>';
+      return svg;
+    },
+    creme(r) {
+      let svg = "";
+      for (let i = 0; i < 18; i++) {
+        const x = r() * 1000, y = r() * 1500, c = ["#e0a458", "#b5542c", "#173d2e"][i % 3];
+        svg += `<circle cx="${x}" cy="${y}" r="${4 + r() * 6}" fill="${c}" opacity=".18"/>`;
+      }
+      svg += '<g transform="translate(860 1430) rotate(12)"><rect x="-55" y="-30" width="110" height="90" rx="8" fill="#e0a458"/><rect x="-65" y="-55" width="130" height="32" rx="6" fill="#b5542c"/><rect x="-10" y="-55" width="20" height="115" fill="#173d2e"/></g>';
+      svg += '<g transform="translate(130 1440) rotate(-10)"><rect x="-40" y="-20" width="80" height="65" rx="6" fill="#173d2e"/><rect x="-48" y="-38" width="96" height="24" rx="5" fill="#e0a458"/><rect x="-7" y="-38" width="14" height="83" fill="#b5542c"/></g>';
+      return svg;
+    },
+    valentin(r) {
+      const coeur = (x, y, t, c, o) => `<path transform="translate(${x} ${y}) scale(${t})" d="M0 30 C -40 0 -30 -35 0 -15 C 30 -35 40 0 0 30 Z" fill="${c}" opacity="${o}"/>`;
+      let svg = "";
+      for (let i = 0; i < 22; i++) svg += coeur(r() * 1000, r() * 1500, 0.6 + r() * 1.6, i % 2 ? "#ffffff" : "#d81b4a", 0.18 + r() * 0.25);
+      svg += coeur(880, 1420, 2.4, "#d81b4a", 0.9) + coeur(120, 1430, 1.7, "#ffffff", 0.9);
+      return svg;
+    },
+    prestige(r) {
+      let svg = '<rect x="30" y="30" width="940" height="1440" rx="24" fill="none" stroke="#d9b46a" stroke-width="2" opacity=".6"/>';
+      for (let i = 0; i < 30; i++) svg += `<circle cx="${r() * 1000}" cy="${r() * 1500}" r="${1 + r() * 3}" fill="#f1d593" opacity="${0.2 + r() * 0.5}"/>`;
+      return svg;
+    },
+  };
+
+  function dessiner(e) {
+    document.getElementById("epingle").className = "epingle t-" + e.theme;
+    document.getElementById("badge").textContent = e.badge;
+    // Typographie française : espace insécable avant ? ! : ; et après les guillemets.
+    const fr = (t) => t.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+    document.getElementById("titre").textContent = fr(e.titreImage);
+    document.getElementById("sous").textContent = fr(e.sousTitre);
+    const ul = document.getElementById("points");
+    ul.replaceChildren(...e.points.map((p) => Object.assign(document.createElement("li"), { textContent: fr(p) })));
+    document.getElementById("deco").innerHTML = (decors[e.theme] || decors.creme)(hasard(e.id));
+    // Réduit le titre s’il est trop long pour garder la carte et le bouton visibles.
+    const h1 = document.getElementById("titre");
+    const limite = document.querySelector(".cta").getBoundingClientRect().top - 50;
+    let taille = 92, point = 42;
+    h1.style.fontSize = ""; ul.style.fontSize = "";
+    ul.querySelectorAll("li").forEach((li) => (li.style.fontSize = ""));
+    while (ul.getBoundingClientRect().bottom > limite && taille > 64) {
+      taille -= 4;
+      h1.style.fontSize = taille + "px";
+      if (taille % 8 === 0 && point > 34) {
+        point -= 2;
+        ul.querySelectorAll("li").forEach((li) => (li.style.fontSize = point + "px"));
+      }
+    }
+    if (ul.getBoundingClientRect().bottom > limite) console.warn("Texte trop long pour l’épingle " + e.id);
+  }
+
+  if (window.EPINGLE) dessiner(window.EPINGLE);
+</script>
+</body>
+</html>

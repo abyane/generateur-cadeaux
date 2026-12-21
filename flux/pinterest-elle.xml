@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Cadeaux pour elle | Trouve un cadeau</title>
+    <link>https://trouveuncadeau.com/</link>
+    <atom:link href="https://trouveuncadeau.com/flux/pinterest-elle.xml" rel="self" type="application/rss+xml"/>
+    <description>Cadeaux pour elle : idées cadeaux pour le Canada, par trouveuncadeau.com</description>
+    <language>fr-CA</language>
+
+  </channel>
+</rss>

@@ -1,0 +1,74 @@
+# Agent Pinterest : chaque matin, ajoute l'épingle du jour aux flux RSS que Pinterest lit
+# (Paramètres Pinterest > Publication automatique, un flux par tableau).
+name: Agent Pinterest - publication du jour
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # 4 h 17 à Montréal (heure normale), 5 h 17 l'été
+    - cron: "13 13 * * 5" # rapport du vendredi, 8 h 13 à Montréal
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agent-pinterest
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mettre à jour les flux RSS
+        if: github.event.schedule != '13 13 * * 5'
+        run: node agents/pinterest/publier.mjs
+      - name: Enregistrer les flux
+        if: github.event.schedule != '13 13 * * 5'
+        run: |
+          if git diff --quiet -- flux; then
+            echo "Aucune nouvelle épingle aujourd'hui."
+            exit 0
+          fi
+          git config user.name "agent-pinterest"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flux
+          git commit -m "Agent Pinterest : épingle du $(TZ=America/Toronto date +%F)"
+          git push
+
+  rapport:
+    if: github.event.schedule == '13 13 * * 5' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rédiger le rapport
+        id: rapport
+        run: |
+          node agents/pinterest/rapport.mjs > "$RUNNER_TEMP/rapport.md"
+          cat "$RUNNER_TEMP/rapport.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "date=$(TZ=America/Toronto date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Vérifier la configuration du courriel
+        id: courriel
+        env:
+          SMTP_SERVEUR: ${{ secrets.SMTP_SERVEUR }}
+        run: echo "pret=$([ -n "$SMTP_SERVEUR" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Envoyer le rapport du vendredi
+        if: steps.courriel.outputs.pret == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVEUR }}
+          server_port: ${{ secrets.SMTP_PORT || '465' }}
+          secure: ${{ secrets.SMTP_PORT != '587' }}
+          username: ${{ secrets.SMTP_UTILISATEUR }}
+          password: ${{ secrets.SMTP_MOT_DE_PASSE }}
+          from: Agent Pinterest <${{ secrets.SMTP_UTILISATEUR }}>
+          to: ${{ vars.RAPPORT_DESTINATAIRE || 'contact@trouverdescadeaux.com' }}
+          subject: "Agent Pinterest : rapport du ${{ steps.rapport.outputs.date }}"
+          html_body: file://${{ runner.temp }}/rapport.md
+          convert_markdown: true
