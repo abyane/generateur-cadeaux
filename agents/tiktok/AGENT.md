@@ -71,7 +71,7 @@ contribue par le lien en bio et les recherches de marque.
    partages, nouveaux abonnés, clics sur le lien en bio) et les sessions GA4 avec
    `utm_source=tiktok`. Garder ce qui marche, abandonner ce qui ne marche pas.
 2. **Vendredi : rapport.** Remplir `rapport-modele.md` et l'envoyer à
-   contact@trouverdescadeaux.com.
+   contact@trouveuncadeau.com.
 3. **Vendredi : semaine suivante.** Écrire `semaines/AAAA-MM-JJ.json` (7 vidéos, date
    du lundi), puis générer les vidéos :
 

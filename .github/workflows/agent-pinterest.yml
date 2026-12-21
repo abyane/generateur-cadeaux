@@ -68,7 +68,7 @@ jobs:
           username: ${{ secrets.SMTP_UTILISATEUR }}
           password: ${{ secrets.SMTP_MOT_DE_PASSE }}
           from: Agent Pinterest <${{ secrets.SMTP_UTILISATEUR }}>
-          to: ${{ vars.RAPPORT_DESTINATAIRE || 'contact@trouverdescadeaux.com' }}
+          to: ${{ vars.RAPPORT_DESTINATAIRE || 'contact@trouveuncadeau.com' }}
           subject: "Agent Pinterest : rapport du ${{ steps.rapport.outputs.date }}"
           html_body: file://${{ runner.temp }}/rapport.md
           convert_markdown: true
