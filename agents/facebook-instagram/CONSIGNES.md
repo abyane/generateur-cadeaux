@@ -86,9 +86,12 @@ au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionne
 - Rendu : `node agents/facebook-instagram/rendre_reel.js reel.json reel.mp4 [musique.mp3]`
   puis vérifier quelques images (0,4 s, 5 s, 11 s, 14 s) avant de publier.
 - Publication : `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt`
-- **Musique** : uniquement une musique dont on a le droit d'usage (bibliothèque
-  libre de droits ou sons sous licence de Meta). Jamais un succès commercial ajouté au
-  fichier sans licence : Meta coupe le son ou retire la vidéo, et ce n'est pas éthique.
+- **Musique** (choix d'Aby, 21 déc. 2026 : libre de droits, publication automatique) :
+  piocher dans `/mnt/project-files/facebook-instagram/musique/` une piste différente de
+  celle du Reel précédent (voir le journal), de préférence rythmée (pop, électro, phonk).
+  Chaque piste doit figurer dans `musique/licences.txt` (titre, source, licence). Jamais
+  de tube commercial sans licence : Meta coupe le son ou retire la vidéo. S'il n'y a
+  aucune piste, publier quand même (sans musique) et le signaler dans le rapport.
 - Texte promotionnel du Reel : même modèle que les images, avec une accroche qui
   reprend celle de la vidéo et un appel clair au générateur.
 
