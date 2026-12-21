@@ -1,0 +1,108 @@
+name: Agent Amazon affilié
+
+# Vérifie chaque jour les liens Amazon du site, propose les corrections sûres
+# dans une pull request et envoie un rapport chaque vendredi.
+on:
+  schedule:
+    - cron: "0 11 * * *" # 6 h à Montréal (heure normale)
+  workflow_dispatch:
+    inputs:
+      envoyer_rapport:
+        description: "Envoyer le rapport par courriel maintenant"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: agent-amazon
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tester l’agent
+        run: node --test tests/agent-amazon.test.mjs
+
+      - name: Vérifier les liens Amazon
+        id: verif
+        run: |
+          node outils/agent-amazon/verifier-liens.mjs --corriger \
+            --rapport "$RUNNER_TEMP/rapport.md" --resume "$RUNNER_TEMP/resume.json"
+          cat "$RUNNER_TEMP/resume.json"
+          {
+            echo "problemes=$(jq .problemes "$RUNNER_TEMP/resume.json")"
+            echo "corrections=$(jq .corrections "$RUNNER_TEMP/resume.json")"
+            echo "date=$(jq -r .date "$RUNNER_TEMP/resume.json")"
+            if [ "$(TZ=America/Toronto date +%u)" = "5" ] || [ "${{ inputs.envoyer_rapport }}" = "true" ]; then
+              echo "vendredi=true"
+            else
+              echo "vendredi=false"
+            fi
+          } >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/rapport.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Proposer les corrections
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: agent-amazon/corrections
+          delete-branch: true
+          add-paths: |
+            data/
+            pages/
+            index.html
+          commit-message: "Agent Amazon : corrige les liens affiliés (${{ steps.verif.outputs.date }})"
+          title: "Agent Amazon : liens affiliés à corriger"
+          body-path: ${{ runner.temp }}/rapport.md
+          labels: agent-amazon
+          assignees: ${{ github.repository_owner }}
+
+      - name: Tenir à jour le suivi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VENDREDI: ${{ steps.verif.outputs.vendredi }}
+        run: |
+          gh label create agent-amazon --color FF9900 --description "Agent Amazon affilié" 2>/dev/null || true
+          numero=$(gh issue list --label agent-amazon --state open --json number --jq '.[0].number')
+          if [ -z "$numero" ]; then
+            gh issue create --title "Vigie des liens Amazon" --label agent-amazon \
+              --assignee "${{ github.repository_owner }}" --body-file "$RUNNER_TEMP/rapport.md"
+          else
+            gh issue edit "$numero" --body-file "$RUNNER_TEMP/rapport.md"
+            if [ "$VENDREDI" = "true" ]; then
+              gh issue comment "$numero" --body-file "$RUNNER_TEMP/rapport.md"
+            fi
+          fi
+
+      - name: Préparer le courriel
+        id: courriel
+        if: steps.verif.outputs.vendredi == 'true'
+        env:
+          SMTP_SERVEUR: ${{ secrets.SMTP_SERVEUR }}
+        run: echo "pret=$([ -n "$SMTP_SERVEUR" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Envoyer le rapport du vendredi
+        if: steps.courriel.outputs.pret == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVEUR }}
+          server_port: ${{ secrets.SMTP_PORT || '465' }}
+          secure: ${{ secrets.SMTP_PORT != '587' }}
+          username: ${{ secrets.SMTP_UTILISATEUR }}
+          password: ${{ secrets.SMTP_MOT_DE_PASSE }}
+          from: Agent Amazon affilié <${{ secrets.SMTP_UTILISATEUR }}>
+          to: ${{ vars.RAPPORT_DESTINATAIRE || 'contact@trouverdescadeaux.com' }}
+          subject: "Agent Amazon affilié : rapport du ${{ steps.verif.outputs.date }} (${{ steps.verif.outputs.problemes }} problème(s))"
+          html_body: file://${{ runner.temp }}/rapport.md
+          convert_markdown: true
