@@ -9,7 +9,7 @@ Mission : faire connaître trouveuncadeau.com et son générateur d’idées cad
 | Préparer les épingles à venir (texte + image) dans `epingles.json` et `assets/pinterest/agent/` | Claude (tâche planifiée) | chaque vendredi, au moins 10 jours d’avance |
 | Ajouter l’épingle du jour aux flux RSS `flux/pinterest-<tableau>.xml` | GitHub Actions (`.github/workflows/agent-pinterest.yml`) | chaque matin, 4 h 17 heure de Montréal |
 | Créer l’épingle sur Pinterest à partir du flux | Pinterest (publication automatique RSS) | dans les 24 h |
-| Envoyer le rapport de la semaine à contact@trouverdescadeaux.com | Claude (tâche planifiée) | chaque vendredi |
+| Envoyer le rapport de la semaine à contact@trouverdescadeaux.com (`rapport.mjs`) | GitHub Actions, mêmes secrets `SMTP_*` que l'agent Amazon | chaque vendredi, 8 h 13 |
 
 Fichiers :
 - `epingles.json` : toutes les épingles, passées et à venir. Une entrée par jour, `id` = `AAAA-MM-JJ-sujet`.
@@ -49,7 +49,7 @@ Fichiers :
 
 ## Rapport du vendredi
 
-Envoyé à contact@trouverdescadeaux.com, en français, court :
+Écrit par `rapport.mjs` et envoyé à contact@trouverdescadeaux.com (ou à la variable `RAPPORT_DESTINATAIRE` du dépôt). Contenu :
 1. Épingles publiées dans la semaine (titre, tableau, lien) et celles prévues la semaine suivante.
 2. Ce qui a été appris (statistiques Pinterest ou Google Analytics si disponibles ; sinon le dire honnêtement).
 3. Problèmes rencontrés et actions demandées à Aby (ex. relier un nouveau tableau dans Pinterest).
