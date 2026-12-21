@@ -18,6 +18,10 @@ Fichiers :
 - `rendre-images.mjs` : crée les images manquantes (`node agents/pinterest/rendre-images.mjs`).
 - `publier.mjs` : construit les flux et vérifie les épingles (`node agents/pinterest/publier.mjs AAAA-MM-JJ` pour tester une date).
 
+## Fusion des lots
+
+Aby a autorisé la fusion autonome dans GitHub (21 déc. 2026) : l'agent fusionne lui-même sa PR du vendredi une fois tous les contrôles passés, et la signale dans son résumé.
+
 ## Règles éthiques (non négociables)
 
 1. **Vrai et vérifiable.** Chaque chiffre ou promesse doit être vrai sur la page liée (ex. « une trentaine d’idées » seulement si le générateur en montre au moins 30). Pas de faux rabais, pas de « meilleur prix », pas de fausse urgence, pas de faux avis.
