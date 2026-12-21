@@ -1,0 +1,37 @@
+# Agent Pinterest : chaque matin, ajoute l'épingle du jour aux flux RSS que Pinterest lit
+# (Paramètres Pinterest > Publication automatique, un flux par tableau).
+name: Agent Pinterest - publication du jour
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # 4 h 17 à Montréal (heure normale), 5 h 17 l'été
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agent-pinterest
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mettre à jour les flux RSS
+        run: node agents/pinterest/publier.mjs
+      - name: Enregistrer les flux
+        run: |
+          if git diff --quiet -- flux; then
+            echo "Aucune nouvelle épingle aujourd'hui."
+            exit 0
+          fi
+          git config user.name "agent-pinterest"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flux
+          git commit -m "Agent Pinterest : épingle du $(TZ=America/Toronto date +%F)"
+          git push
