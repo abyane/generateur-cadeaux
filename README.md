@@ -149,7 +149,7 @@ Ce qu’il fait de ses constats :
    Actions* les secrets `SMTP_SERVEUR`, `SMTP_PORT` (465 ou 587),
    `SMTP_UTILISATEUR` et `SMTP_MOT_DE_PASSE` d’une boîte d’envoi (par exemple un
    mot de passe d’application Gmail). Le destinataire par défaut est
-   contact@trouverdescadeaux.com ; la variable `RAPPORT_DESTINATAIRE` le remplace.
+   contact@trouveuncadeau.com ; la variable `RAPPORT_DESTINATAIRE` le remplace.
    Sans ces secrets, le rapport reste sur GitHub, qui t’en avise par courriel.
 3. Pour un essai immédiat : onglet *Actions → Agent Amazon affilié → Run workflow*.
 
