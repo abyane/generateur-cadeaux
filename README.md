@@ -1,4 +1,6 @@
-# Générateur d’idées cadeaux
+# IdéeSmart — générateur d’idées cadeaux
+
+Nom de marque : **IdéeSmart** (domaine conservé : trouveuncadeau.com).
 
 Petit site statique en français canadien pour trouver des idées cadeaux selon la
 relation, l’âge, les intérêts, le budget et l’occasion. Il utilise uniquement
