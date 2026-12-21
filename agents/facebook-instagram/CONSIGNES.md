@@ -70,6 +70,28 @@ Liens affiliés Amazon sur le site : on touche une petite commission, sans frais
 #ideecadeau #cadeau #<thème> #quebec #canada (5 à 8 mots-clics au total)
 ```
 
+## Reels (2 par semaine : mardi et samedi)
+
+Les mardis et samedis, la publication du jour est un **Reel** (vidéo verticale de 15 s)
+au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionnel.
+
+- **Effet wow dès la première seconde** : flash, mot choc (« STOP ✋ », « ATTENDS ! »,
+  « 30 SECONDES »), secousse, confettis, puis une accroche qui parle au lecteur
+  (« Tu cherches ENCORE un cadeau pour ta mère ? »). Varier le mot choc et l'accroche
+  à chaque Reel ; jamais de promesse fausse.
+- Ensuite : 4 idées qui arrivent une par une (1,5-9 s), démonstration du générateur
+  (9-13 s), appel à l'action « trouveuncadeau.com – Lien en bio » (13-15 s).
+- Suivre les formats en vogue (liste numérotée, « POV : », avant/après, « 3 erreurs à
+  éviter ») en restant dans le gabarit `reel.html` ; on peut ajouter des scènes au besoin.
+- Rendu : `node agents/facebook-instagram/rendre_reel.js reel.json reel.mp4 [musique.mp3]`
+  puis vérifier quelques images (0,4 s, 5 s, 11 s, 14 s) avant de publier.
+- Publication : `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt`
+- **Musique** : uniquement une musique dont on a le droit d'usage (bibliothèque
+  libre de droits ou sons sous licence de Meta). Jamais un succès commercial ajouté au
+  fichier sans licence : Meta coupe le son ou retire la vidéo, et ce n'est pas éthique.
+- Texte promotionnel du Reel : même modèle que les images, avec une accroche qui
+  reprend celle de la vidéo et un appel clair au générateur.
+
 ## Calendrier des thèmes
 
 | Période | Thème principal | Page liée |
@@ -86,6 +108,7 @@ plein air, cuisine), et rappel du générateur.
 ## Rapport du vendredi
 
 Chaque vendredi, envoyer à **contact@trouverdescadeaux.com** un rapport court :
-publications de la semaine (liens), thèmes, problèmes rencontrés, statistiques si
+publications de la semaine (liens), **Reels de la semaine (liens, accroche utilisée,
+vues et durée moyenne de visionnage si disponibles)**, thèmes, problèmes rencontrés, statistiques si
 disponibles (portée, clics, abonnés), et 3 idées pour la semaine suivante.
 Objet : « Agent Facebook Instagram – rapport du <date> ».

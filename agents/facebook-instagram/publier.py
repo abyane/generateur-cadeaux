@@ -1,8 +1,9 @@
 """Publie une même image + texte sur la Page Facebook et le compte Instagram pro.
 
 Usage :
-  python publier.py image.png legende.txt            # publie pour de vrai
-  python publier.py image.png legende.txt --essai    # vérifie l'accès, ne publie rien
+  python publier.py image.png legende.txt            # publication image (Page + Instagram)
+  python publier.py --reel video.mp4 legende.txt     # Reel (Page + Instagram)
+  python publier.py --essai                          # vérifie l'accès, ne publie rien
 
 Configuration (variables d'environnement) :
   META_PAGE_ID     identifiant de la Page Facebook « trouve un cadeau »
@@ -11,6 +12,7 @@ Configuration (variables d'environnement) :
                    S'il est enregistré comme « secret réseau » de l'environnement,
                    le proxy l'ajoute lui-même : la valeur locale peut rester factice.
   META_GRAPH_VERSION  par défaut v26.0
+  Les Reels passent aussi par rupload.facebook.com (en-tête « Authorization: OAuth <jeton> »).
 
 Étapes : 1) photo publiée sur la Page (envoi direct du fichier) ;
 2) on récupère l'adresse publique de cette photo chez Facebook ;
@@ -30,6 +32,7 @@ PAGE_ID = os.environ.get("META_PAGE_ID", "")
 IG_ID = os.environ.get("META_IG_USER_ID", "")
 JETON = os.environ.get("META_PAGE_TOKEN", "jeton-factice-remplace-par-le-proxy")
 ENTETES = {"Authorization": f"Bearer {JETON}"}
+RUPLOAD = {"Authorization": f"OAuth {JETON}"}
 
 
 def appel(methode: str, chemin: str, **kwargs) -> dict:
@@ -71,11 +74,55 @@ def publier_instagram(url_image: str, legende: str) -> dict:
     return {"media_id": media["id"], "lien": lien}
 
 
+def televerser(url: str, video: str) -> None:
+    taille = os.path.getsize(video)
+    with open(video, "rb") as f:
+        r = requests.post(url, headers={**RUPLOAD, "offset": "0", "file_size": str(taille)},
+                          data=f, timeout=600)
+    if r.status_code >= 400:
+        raise SystemExit(f"Erreur d'envoi vidéo ({r.status_code}) : {r.text[:500]}")
+
+
+def reel_facebook(video: str, legende: str) -> dict:
+    debut = appel("POST", f"{PAGE_ID}/video_reels", data={"upload_phase": "start"})
+    televerser(debut["upload_url"], video)
+    appel("POST", f"{PAGE_ID}/video_reels", data={
+        "upload_phase": "finish", "video_id": debut["video_id"],
+        "video_state": "PUBLISHED", "description": legende})
+    return {"video_id": debut["video_id"],
+            "lien": f"https://www.facebook.com/reel/{debut['video_id']}"}
+
+
+def reel_instagram(video: str, legende: str) -> dict:
+    conteneur = appel("POST", f"{IG_ID}/media", data={
+        "media_type": "REELS", "upload_type": "resumable", "caption": legende,
+        "share_to_feed": "true"})
+    televerser(conteneur["uri"], video)
+    for _ in range(60):  # le traitement vidéo peut prendre une minute ou deux
+        etat = appel("GET", conteneur["id"], params={"fields": "status_code"})
+        if etat.get("status_code") == "FINISHED":
+            break
+        if etat.get("status_code") == "ERROR":
+            raise SystemExit(f"Instagram a refusé la vidéo : {etat}")
+        time.sleep(5)
+    media = appel("POST", f"{IG_ID}/media_publish", data={"creation_id": conteneur["id"]})
+    lien = appel("GET", media["id"], params={"fields": "permalink"}).get("permalink")
+    return {"media_id": media["id"], "lien": lien}
+
+
 def main() -> None:
     if not PAGE_ID:
         raise SystemExit("META_PAGE_ID manquant.")
     if "--essai" in sys.argv:
         print(json.dumps(essai(), ensure_ascii=False, indent=2))
+        return
+    if sys.argv[1] == "--reel":
+        video, fichier_legende = sys.argv[2], sys.argv[3]
+        legende = open(fichier_legende, encoding="utf-8").read().strip()
+        resultat = {"facebook": reel_facebook(video, legende)}
+        if IG_ID:
+            resultat["instagram"] = reel_instagram(video, legende)
+        print(json.dumps(resultat, ensure_ascii=False, indent=2))
         return
     image, fichier_legende = sys.argv[1], sys.argv[2]
     legende = open(fichier_legende, encoding="utf-8").read().strip()

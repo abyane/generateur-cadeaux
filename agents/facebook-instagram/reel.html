@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Reel Facebook / Instagram</title>
+<!--
+  Gabarit vidéo 1080 x 1920 (9:16), 15 secondes, piloté image par image par rendre_reel.js
+  qui appelle window.rendre(t) (t en secondes). Contenu : reel.html#<JSON encodé>
+  { "accroche": "Tu cherches ENCORE un cadeau ?", "choc": "STOP ✋",
+    "idees": ["…","…","…","…"], "qui": "Maman", "budget": "25 à 50 $",
+    "resultat": "Coffret thé et tasse artisanale", "theme": "rouge" }
+  Structure : 0-1,5 s effet choc (accroche) ; 1,5-9 s quatre idées ; 9-13 s démo du
+  générateur ; 13-15 s appel à l'action. Visuels maison seulement.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body { font-family: "Inter", system-ui, sans-serif; color: #fff; position: relative; }
+  body.vert  { --f1:#1f5c45; --f2:#0d2a20; --a:#f5d98b; --c:#e23b44; }
+  body.rouge { --f1:#c22a33; --f2:#5a0d13; --a:#ffe3a3; --c:#1f7a57; }
+  body.noir  { --f1:#2c2823; --f2:#050505; --a:#e0bd62; --c:#b8923a; }
+  body.bleu  { --f1:#2160a8; --f2:#0b2140; --a:#bfe3ff; --c:#ff6a5c; }
+  body.rose  { --f1:#d34b77; --f2:#6a1636; --a:#fff0f5; --c:#1d2b4f; }
+  #fond { position: absolute; inset: -200px;
+    background: radial-gradient(circle at 50% 40%, var(--f1), var(--f2) 70%); }
+  #rayons { position: absolute; left: 50%; top: 45%; width: 2600px; height: 2600px;
+    margin: -1300px 0 0 -1300px; border-radius: 50%; opacity: 0;
+    background: repeating-conic-gradient(rgba(255,255,255,.13) 0 8deg, transparent 8deg 20deg); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 70px; opacity: 0; }
+  #choc { white-space: nowrap; font-size: 210px; font-weight: 900; letter-spacing: -.03em; line-height: 1;
+    text-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  #accroche { margin-top: 50px; font-size: 92px; font-weight: 900; text-align: center;
+    line-height: 1.05; color: var(--a); }
+  .confetti { position: absolute; left: 0; top: 0; width: 26px; height: 40px; border-radius: 6px; }
+  #s2 h2 { font-size: 70px; font-weight: 900; text-align: center; margin-bottom: 60px; }
+  .idee { width: 100%; display: flex; align-items: center; gap: 36px; background: #fffaf2;
+    color: #1d2433; border-radius: 40px; padding: 38px 44px; margin: 18px 0;
+    font-size: 58px; font-weight: 800; box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+  .idee b { flex: none; width: 110px; height: 110px; border-radius: 50%; background: var(--c);
+    color: #fff; display: grid; place-items: center; font-size: 64px; }
+  .tel { width: 760px; height: 1240px; border-radius: 80px; background: #fff; color: #1d2433;
+    border: 18px solid #111; padding: 90px 60px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .tel h3 { font-size: 54px; font-weight: 900; margin-bottom: 50px; }
+  .champ { font-size: 40px; font-weight: 600; color: #667; margin-top: 34px; }
+  .puce { display: inline-block; margin-top: 14px; padding: 18px 36px; border-radius: 999px;
+    background: #eef1f6; font-size: 46px; font-weight: 800; }
+  .puce.on { background: var(--c); color: #fff; }
+  #bouton { margin-top: 60px; text-align: center; background: #1d2433; color: #fff;
+    border-radius: 30px; padding: 30px; font-size: 46px; font-weight: 800; }
+  #carteRes { margin-top: 44px; border: 5px solid var(--c); border-radius: 30px; padding: 30px;
+    font-size: 44px; font-weight: 800; opacity: 0; }
+  #s4 .url { font-size: 86px; font-weight: 900; letter-spacing: -.02em; }
+  #s4 .bio { margin-top: 40px; background: var(--c); border-radius: 999px; padding: 26px 60px;
+    font-size: 64px; font-weight: 900; }
+  #s4 .gratuit { margin-top: 40px; font-size: 54px; color: var(--a); font-weight: 700; text-align: center; }
+</style>
+</head>
+<body class="rouge">
+  <div id="fond"></div><div id="rayons"></div>
+  <div class="scene" id="s1"><div id="choc"></div><div id="accroche"></div></div>
+  <div class="scene" id="s2"><h2>4 idées qui font mouche</h2><div id="liste"></div></div>
+  <div class="scene" id="s3"><div class="tel">
+    <h3>🎁 Générateur gratuit</h3>
+    <div class="champ">Pour qui ?</div><span class="puce" id="pQui"></span>
+    <div class="champ">Budget</div><span class="puce" id="pBudget"></span>
+    <div id="bouton">Trouver une idée</div>
+    <div id="carteRes"></div>
+  </div></div>
+  <div class="scene" id="s4">
+    <div class="url">trouveuncadeau.com</div>
+    <div class="bio">Lien en bio 👆</div>
+    <div class="gratuit">La bonne idée en 30 secondes,<br>gratuitement</div>
+  </div>
+  <div id="flash"></div>
+<script>
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  document.body.className = d.theme || "rouge";
+  const $ = id => document.getElementById(id);
+  $("choc").textContent = d.choc || "STOP ✋";
+  $("accroche").textContent = d.accroche || "Tu cherches encore un cadeau ?";
+  $("pQui").textContent = d.qui || "Maman";
+  $("pBudget").textContent = d.budget || "25 à 50 $";
+  $("carteRes").textContent = "✨ " + (d.resultat || "Une idée sur mesure");
+  const idees = (d.idees || []).slice(0, 4);
+  idees.forEach((t, i) => {
+    const el = document.createElement("div");
+    el.className = "idee"; el.innerHTML = `<b>${i + 1}</b><span></span>`;
+    el.querySelector("span").textContent = t;
+    $("liste").appendChild(el);
+  });
+  // Confettis déterministes (même rendu à chaque fois).
+  const couleurs = ["#ffd56b", "#ffffff", "#7fe0b5", "#ff9fb2", "#9fd4ff"];
+  const confettis = [];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.background = couleurs[i % couleurs.length];
+    $("s1").appendChild(c);
+    const angle = (i * 137.5) * Math.PI / 180, vitesse = 900 + (i * 53) % 700;
+    confettis.push({ c, vx: Math.cos(angle) * vitesse, vy: Math.sin(angle) * vitesse - 500, r: i * 41 });
+  }
+
+  const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const sortie = x => 1 - Math.pow(1 - borne(x), 3);            // décélération
+  const rebond = x => { x = borne(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const fondu = (t, debut, fin, f = .25) => borne((t - debut) / f) * (1 - borne((t - fin + f) / f));
+
+  window.DUREE = 15;
+  window.rendre = function (t) {
+    // Effet choc : flash blanc, texte qui claque, secousse, rayons et confettis.
+    $("flash").style.opacity = String(Math.max(0, 1 - t / .18) + (t > 9 && t < 9.12 ? .5 : 0));
+    $("rayons").style.opacity = String(fondu(t, 0, 1.6) * .9);
+    $("rayons").style.transform = `rotate(${t * 24}deg)`;
+    $("fond").style.transform = `scale(${1 + .04 * Math.sin(t * 2)})`;
+    $("s1").style.opacity = fondu(t, 0, 1.6, .08);
+    const s = .2 + .8 * rebond(t / .35), sec = t < .6 ? Math.sin(t * 90) * 14 * (1 - t / .6) : 0;
+    $("choc").style.transform = `translateX(${sec}px) scale(${s}) rotate(${-4 + 4 * borne(t / .35)}deg)`;
+    $("accroche").style.opacity = borne((t - .35) / .2);
+    $("accroche").style.transform = `translateY(${60 * (1 - sortie((t - .35) / .3))}px)`;
+    confettis.forEach(o => {
+      const u = Math.max(0, t - .05);
+      o.c.style.transform = `translate(${540 + o.vx * u}px, ${900 + o.vy * u + 1400 * u * u}px) rotate(${o.r + u * 720}deg)`;
+      o.c.style.opacity = u < 1.4 ? 1 : 0;
+    });
+    // Les quatre idées arrivent l'une après l'autre.
+    $("s2").style.opacity = fondu(t, 1.55, 9.05);
+    document.querySelectorAll(".idee").forEach((el, i) => {
+      const u = (t - 2 - i * 1.6) / .45;
+      el.style.opacity = borne(u * 2);
+      el.style.transform = `translateX(${(i % 2 ? 1 : -1) * 900 * (1 - sortie(u))}px) scale(${.85 + .15 * rebond(u)})`;
+    });
+    // Démo du générateur.
+    $("s3").style.opacity = fondu(t, 9, 13.05);
+    $("s3").querySelector(".tel").style.transform = `translateY(${700 * (1 - sortie((t - 9) / .5))}px)`;
+    $("pQui").className = "puce" + (t > 10 ? " on" : "");
+    $("pBudget").className = "puce" + (t > 10.7 ? " on" : "");
+    $("bouton").style.transform = `scale(${t > 11.3 && t < 11.55 ? .93 : 1})`;
+    $("carteRes").style.opacity = borne((t - 11.7) / .3);
+    $("carteRes").style.transform = `scale(${.6 + .4 * rebond((t - 11.7) / .4)})`;
+    // Appel à l'action.
+    $("s4").style.opacity = borne((t - 13) / .25);
+    $("s4").style.transform = `scale(${.8 + .2 * rebond((t - 13) / .4) + .02 * Math.sin(t * 8)})`;
+  };
+  window.rendre(0);
+</script>
+</body>
+</html>
