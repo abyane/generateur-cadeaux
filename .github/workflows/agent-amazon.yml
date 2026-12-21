@@ -54,6 +54,9 @@ jobs:
           cat "$RUNNER_TEMP/rapport.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Proposer les corrections
+        # Si le dépôt n'autorise pas encore Actions à ouvrir des PR, le rapport
+        # doit quand même être publié : on n'arrête pas tout pour ça.
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           branch: agent-amazon/corrections
