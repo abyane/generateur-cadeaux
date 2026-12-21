@@ -34,7 +34,7 @@ contribue par le lien en bio et les recherches de marque.
    légère (« invité·e », « Frileux·ses ») quand c'est naturel.
 7. **Données** : aucune donnée personnelle d'abonné dans les rapports ou le dépôt.
 8. **Pas d'interaction automatisée** : l'agent ne suit pas, n'aime pas et ne commente
-   pas en masse. Il répond aux commentaires seulement si Aby le demande.
+   pas en masse. Il répond aux commentaires seulement si la personne responsable le demande.
 
 ## Ligne éditoriale
 
@@ -94,9 +94,9 @@ contribue par le lien en bio et les recherches de marque.
   `ambianceMusique` du fichier de la semaine. Noter le titre choisi dans le rapport.
 - Volume du son : environ 50 % ; la vidéo n'a pas de voix.
 
-## Ce que l'agent ne fait pas sans l'accord d'Aby
+## Ce que l'agent ne fait pas sans l'accord de la personne responsable
 
-- Publier sur le compte (tant qu'Aby n'a pas donné l'accès et son accord).
+- Publier sur le compte (tant que la personne responsable n'a pas donné l'accès et son accord).
 - Changer le nom, la photo ou la bio du compte.
 - Payer de la publicité (Promote, TikTok Ads).
 - Répondre aux messages privés.

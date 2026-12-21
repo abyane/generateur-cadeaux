@@ -36,6 +36,6 @@
 - [ ] Sons choisis seulement dans la bibliothèque commerciale
 - [ ] Aucune promesse de prix ou de livraison
 
-## Besoin d'Aby
+## Décisions à prendre
 
 - …
