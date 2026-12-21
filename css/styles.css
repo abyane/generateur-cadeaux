@@ -513,6 +513,15 @@ button:disabled {
   gap: 0.35rem;
 }
 
+.content-header__brand {
+  color: var(--color-ink);
+  font-weight: 750;
+}
+
+.content-header__brand + a {
+  margin-left: auto;
+}
+
 .content-header a::before {
   content: "←";
 }

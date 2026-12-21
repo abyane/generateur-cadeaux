@@ -62,7 +62,7 @@ for (const [cle, nom] of Object.entries(tableaux)) {
   const flux = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${xml(nom)} | Trouve un cadeau</title>
+    <title>${xml(nom)} | IdéeSmart</title>
     <link>${SITE}/</link>
     <atom:link href="${SITE}/flux/pinterest-${cle}.xml" rel="self" type="application/rss+xml"/>
     <description>${xml(nom)} : idées cadeaux pour le Canada, par trouveuncadeau.com</description>
