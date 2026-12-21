@@ -115,3 +115,47 @@ et valide les liens et le catalogue.
 3. Laisse la commande de construction vide : le site est statique et n’a pas
    d’étape de compilation.
 4. Vérifie les mêmes pages et ressources après le déploiement.
+
+## Agent Amazon affilié
+
+Le fichier `.github/workflows/agent-amazon.yml` lance chaque jour à 6 h (heure de
+Montréal) l’agent `outils/agent-amazon/verifier-liens.mjs`. Il vérifie tous les
+liens Amazon du catalogue et des pages :
+
+- le lien répond et mène à une fiche Amazon.ca encore disponible ;
+- il porte l’identifiant d’affiliation de `js/config.js` ;
+- il mène toujours au même produit (ASIN) que la dernière fois
+  (`data/liens-amazon-reference.json`) et le titre de la fiche ressemble à l’idée
+  annoncée sur le site.
+
+Ce qu’il fait de ses constats :
+
+- **Identifiant manquant ou erroné** : il corrige le lien en gardant le même
+  produit et ouvre une pull request « Agent Amazon : liens affiliés à corriger ».
+  Rien n’est mis en ligne avant que tu la fusionnes.
+- **Produit retiré, indisponible ou changé** : il ne choisit jamais un produit à
+  ta place. Il le signale avec une recherche Amazon.ca qui porte déjà ton
+  identifiant. Quand tu remplaces le lien, l’alerte disparaît d’elle-même.
+  Si le nouveau produit d’un lien court te convient, retire sa ligne de
+  `data/liens-amazon-reference.json`.
+- **Rapport** : le ticket « Vigie des liens Amazon » est mis à jour chaque jour.
+  Le vendredi, le rapport y est ajouté en commentaire et envoyé par courriel.
+
+### Mise en route (une seule fois)
+
+1. Dans *Settings → Actions → General*, coche « Allow GitHub Actions to create and
+   approve pull requests ».
+2. Pour le courriel du vendredi, ajoute dans *Settings → Secrets and variables →
+   Actions* les secrets `SMTP_SERVEUR`, `SMTP_PORT` (465 ou 587),
+   `SMTP_UTILISATEUR` et `SMTP_MOT_DE_PASSE` d’une boîte d’envoi (par exemple un
+   mot de passe d’application Gmail). Le destinataire par défaut est
+   contact@trouverdescadeaux.com ; la variable `RAPPORT_DESTINATAIRE` le remplace.
+   Sans ces secrets, le rapport reste sur GitHub, qui t’en avise par courriel.
+3. Pour un essai immédiat : onglet *Actions → Agent Amazon affilié → Run workflow*.
+
+Pour l’exécuter sur ton ordinateur : `node outils/agent-amazon/verifier-liens.mjs`
+(ajoute `--corriger` pour écrire les corrections). Tests :
+`node --test tests/agent-amazon.test.mjs`.
+
+Amazon présente parfois une page anti-robot aux serveurs de GitHub : ces liens
+sont notés « non vérifiés » et repris le lendemain, jamais modifiés.
