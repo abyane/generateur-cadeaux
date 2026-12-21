@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Visuel Facebook / Instagram</title>
+<!--
+  Gabarit 1080 x 1350 (format 4:5 accepté par Instagram et Facebook).
+  Le contenu vient de l'adresse : visuel.html#<JSON encodé>
+  { "etiquette": "POUR ELLE", "titre": "Cadeaux de Noël pour elle",
+    "sous_titre": "Douillets, beaux et faciles à offrir",
+    "idees": ["…", "…", "…", "…"], "theme": "vert" | "noir" | "rouge" | "bleu" | "rose" }
+  Aucune photo de produit Amazon : visuels maison seulement.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 110px 80px 70px;
+    position: relative;
+  }
+  body.vert  { --fond1:#1f5c45; --fond2:#123a2c; --accent:#f5d98b; --pastille:#f4b6c2; --cta:#c62b33; }
+  body.rouge { --fond1:#b3262e; --fond2:#6e1218; --accent:#ffe3a3; --pastille:#fff1c7; --cta:#1f5c45; }
+  body.noir  { --fond1:#2a2622; --fond2:#0c0b0a; --accent:#d8b45a; --pastille:#d8b45a; --cta:#b8923a; }
+  body.bleu  { --fond1:#1d4f8a; --fond2:#0f2c52; --accent:#bfe3ff; --pastille:#ffd56b; --cta:#e2574c; }
+  body.rose  { --fond1:#c2416b; --fond2:#7d1f42; --accent:#ffe0ea; --pastille:#fff; --cta:#1d2b4f; }
+  body { background: radial-gradient(circle at 50% 30%, var(--fond1), var(--fond2) 75%); }
+  .points { position: absolute; inset: 0; pointer-events: none; opacity: .35;
+    background-image: radial-gradient(#fff 2px, transparent 2.5px);
+    background-size: 90px 90px; background-position: 20px 30px; }
+  .etiquette { position: relative; background: var(--pastille); color: #1b2a22;
+    font-weight: 800; letter-spacing: .08em; font-size: 34px;
+    padding: 12px 34px; border-radius: 999px; }
+  h1 { position: relative; margin-top: 36px; text-align: center; font-weight: 900;
+    font-size: 92px; line-height: 1.02; letter-spacing: -.02em;
+    text-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  .sous { position: relative; margin-top: 26px; color: var(--accent);
+    font-size: 40px; font-weight: 600; text-align: center; }
+  .carte { position: relative; margin-top: 56px; width: 100%;
+    background: #fffaf2; color: #1d2433; border-radius: 34px;
+    border: 6px solid var(--accent); padding: 34px 60px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  .carte li { list-style: none; font-size: 44px; font-weight: 700;
+    padding: 22px 0; border-bottom: 3px dashed #e6dcc7; display: flex; gap: 26px; }
+  .carte li:last-child { border-bottom: 0; }
+  .carte li::before { content: "★"; color: var(--cta); }
+  .cta { position: absolute; bottom: 70px; left: 130px; right: 130px;
+    background: var(--cta); border-radius: 30px; text-align: center; padding: 26px 20px; }
+  .cta b { display: block; font-size: 50px; font-weight: 900; }
+  .cta span { font-size: 30px; font-weight: 500; }
+</style>
+</head>
+<body class="vert">
+  <div class="points"></div>
+  <div class="etiquette" id="etiquette"></div>
+  <h1 id="titre"></h1>
+  <p class="sous" id="sous"></p>
+  <ul class="carte" id="idees"></ul>
+  <div class="cta"><b>trouveuncadeau.com</b><span>+ générateur d’idées gratuit</span></div>
+<script>
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  document.body.className = d.theme || "vert";
+  document.getElementById("etiquette").textContent = d.etiquette || "IDÉE CADEAU";
+  document.getElementById("titre").textContent = d.titre || "";
+  document.getElementById("sous").textContent = d.sous_titre || "";
+  const ul = document.getElementById("idees");
+  (d.idees || []).slice(0, 4).forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  if (!(d.idees || []).length) ul.remove();
+</script>
+</body>
+</html>
