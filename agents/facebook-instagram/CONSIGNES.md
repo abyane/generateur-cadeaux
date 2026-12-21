@@ -110,7 +110,7 @@ plein air, cuisine), et rappel du générateur.
 
 ## Rapport du vendredi
 
-Chaque vendredi, envoyer à **contact@trouverdescadeaux.com** un rapport court :
+Chaque vendredi, envoyer à **contact@trouveuncadeau.com** un rapport court :
 publications de la semaine (liens), **Reels de la semaine (liens, accroche utilisée,
 vues et durée moyenne de visionnage si disponibles)**, thèmes, problèmes rencontrés, statistiques si
 disponibles (portée, clics, abonnés), et 3 idées pour la semaine suivante.

@@ -105,7 +105,7 @@ jobs:
           username: ${{ secrets.SMTP_UTILISATEUR }}
           password: ${{ secrets.SMTP_MOT_DE_PASSE }}
           from: Agent Amazon affilié <${{ secrets.SMTP_UTILISATEUR }}>
-          to: ${{ vars.RAPPORT_DESTINATAIRE || 'contact@trouverdescadeaux.com' }}
+          to: ${{ vars.RAPPORT_DESTINATAIRE || 'contact@trouveuncadeau.com' }}
           subject: "Agent Amazon affilié : rapport du ${{ steps.verif.outputs.date }} (${{ steps.verif.outputs.problemes }} problème(s))"
           html_body: file://${{ runner.temp }}/rapport.md
           convert_markdown: true

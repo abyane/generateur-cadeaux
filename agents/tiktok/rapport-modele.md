@@ -1,7 +1,7 @@
 # Rapport hebdomadaire — Agent TikTok
 
 **Semaine du** AAAA-MM-JJ **au** AAAA-MM-JJ
-**Envoyé à** contact@trouverdescadeaux.com
+**Envoyé à** contact@trouveuncadeau.com
 
 ## En bref
 
