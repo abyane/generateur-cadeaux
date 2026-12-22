@@ -95,9 +95,17 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
    la fois) : pour chaque Short, coller titre et description de `shorts.md`, tags,
    playlist, « Conçue pour les enfants » = Non, promotion payée si indiqué, puis
    Visibilité > Programmer à la date et à 19 h.
-   - Phase 1 (maintenant) : Claude programme dans YouTube Studio par le navigateur du
-     Mac d'Aby (les fichiers sont copiés dans `~/Movies/YouTube IdéeSmart/`), ou Aby le
-     fait à partir de `shorts.md`.
+   - Phase 1 (maintenant) : Claude programme dans YouTube Studio par Chrome sur le Mac
+     d'Aby (chaîne active : IdéeSmart, à vérifier avant chaque envoi). Le sélecteur de
+     fichiers ne se pilote pas : pousser les .mp4 et `shorts.json` dans un dossier
+     temporaire de la branche de travail, puis dans la page Studio (`.../videos/upload?d=ud`)
+     faire `fetch` du fichier sur raw.githubusercontent.com et l'injecter dans
+     `input[name=Filedata]` (DataTransfer). Titre et description : `execCommand('insertText')`
+     sur `#title-textarea #textbox` et `#description-textarea #textbox` ; boutons radio
+     par leur `name` (VIDEO_MADE_FOR_KIDS_NOT_MFK, VIDEO_HAS_ALTERED_CONTENT_NO,
+     VIDEO_PAID_PRODUCT_PLACEMENT_NOTIFY/NO) ; tags, date et heure en frappe réelle,
+     après avoir vérifié que le bon champ a le focus. Retirer ensuite le dossier temporaire.
+     Jours sans vidéo TikTok (ex. 24-25 déc.) : un fichier dans `agents/youtube/semaines/`.
    - Phase 2 (après l'audit de l'API YouTube) : `python agents/youtube/publier.py
      dossier-shorts` téléverse et programme tout seul. Avant l'audit, l'API garde les
      vidéos **privées pour toujours** : ne pas l'utiliser.
