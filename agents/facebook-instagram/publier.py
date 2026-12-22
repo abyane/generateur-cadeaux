@@ -6,11 +6,13 @@ Usage :
   python publier.py --essai                          # vérifie l'accès, ne publie rien
 
 Configuration (variables d'environnement) :
-  META_PAGE_ID     identifiant de la Page Facebook « trouve un cadeau »
-  META_IG_USER_ID  identifiant du compte Instagram professionnel lié à la Page
-  META_PAGE_TOKEN  jeton de Page (pages_manage_posts, instagram_content_publish).
-                   S'il est enregistré comme « secret réseau » de l'environnement,
-                   le proxy l'ajoute lui-même : la valeur locale peut rester factice.
+  META_PAGE_ID     Page Facebook « Idée Smart » (par défaut 1532976396563031)
+  META_IG_USER_ID  compte Instagram pro @ideesmart_ (sinon lu sur la Page)
+  META_PAGE_TOKEN  jeton de l'utilisateur système « agent-publication » du
+                   portefeuille Idée Smart (n'expire jamais). Enregistré comme
+                   « secret réseau » de l'environnement, le proxy l'ajoute lui-même :
+                   la valeur locale peut rester factice. Le script en tire le jeton
+                   de Page (GET /{page}?fields=access_token) pour les appels Page.
   META_GRAPH_VERSION  par défaut v26.0
   Les Reels passent aussi par rupload.facebook.com (en-tête « Authorization: OAuth <jeton> »).
 
@@ -28,7 +30,7 @@ import requests
 
 VERSION = os.environ.get("META_GRAPH_VERSION", "v26.0")
 API = f"https://graph.facebook.com/{VERSION}"
-PAGE_ID = os.environ.get("META_PAGE_ID", "")
+PAGE_ID = os.environ.get("META_PAGE_ID", "1532976396563031")
 IG_ID = os.environ.get("META_IG_USER_ID", "")
 JETON = os.environ.get("META_PAGE_TOKEN", "jeton-factice-remplace-par-le-proxy")
 ENTETES = {"Authorization": f"Bearer {JETON}"}
@@ -43,16 +45,35 @@ def appel(methode: str, chemin: str, **kwargs) -> dict:
     return donnees
 
 
+_JETON_PAGE: dict = {}
+
+
+def jeton_page() -> dict:
+    """Paramètre access_token avec le jeton de Page, tiré du jeton système."""
+    if "v" not in _JETON_PAGE:
+        _JETON_PAGE["v"] = appel("GET", PAGE_ID, params={"fields": "access_token"})["access_token"]
+    return {"access_token": _JETON_PAGE["v"]}
+
+
+def compte_instagram() -> str:
+    global IG_ID
+    if not IG_ID:
+        IG_ID = appel("GET", PAGE_ID, params={"fields": "instagram_business_account"}
+                      )["instagram_business_account"]["id"]
+    return IG_ID
+
+
 def essai() -> dict:
     page = appel("GET", PAGE_ID, params={"fields": "name,link,instagram_business_account"})
-    ig = appel("GET", IG_ID, params={"fields": "username"}) if IG_ID else {}
+    ig = appel("GET", compte_instagram(), params={"fields": "username"})
+    jeton_page()  # vérifie qu'on obtient bien le jeton de Page
     return {"page": page, "instagram": ig}
 
 
 def publier_facebook(image: str, legende: str) -> dict:
     with open(image, "rb") as f:
         photo = appel("POST", f"{PAGE_ID}/photos",
-                      data={"caption": legende, "published": "true"},
+                      data={"caption": legende, "published": "true", **jeton_page()},
                       files={"source": (os.path.basename(image), f, "image/png")})
     infos = appel("GET", photo["id"], params={"fields": "images,link"})
     plus_grande = max(infos["images"], key=lambda i: i["width"])
@@ -61,6 +82,7 @@ def publier_facebook(image: str, legende: str) -> dict:
 
 
 def publier_instagram(url_image: str, legende: str) -> dict:
+    compte_instagram()
     conteneur = appel("POST", f"{IG_ID}/media", data={"image_url": url_image, "caption": legende})
     for _ in range(20):  # attendre que Meta ait traité l'image
         etat = appel("GET", conteneur["id"], params={"fields": "status_code"})
@@ -74,26 +96,28 @@ def publier_instagram(url_image: str, legende: str) -> dict:
     return {"media_id": media["id"], "lien": lien}
 
 
-def televerser(url: str, video: str) -> None:
+def televerser(url: str, video: str, jeton: str = "") -> None:
     taille = os.path.getsize(video)
+    entete = {"Authorization": f"OAuth {jeton}"} if jeton else RUPLOAD
     with open(video, "rb") as f:
-        r = requests.post(url, headers={**RUPLOAD, "offset": "0", "file_size": str(taille)},
+        r = requests.post(url, headers={**entete, "offset": "0", "file_size": str(taille)},
                           data=f, timeout=600)
     if r.status_code >= 400:
         raise SystemExit(f"Erreur d'envoi vidéo ({r.status_code}) : {r.text[:500]}")
 
 
 def reel_facebook(video: str, legende: str) -> dict:
-    debut = appel("POST", f"{PAGE_ID}/video_reels", data={"upload_phase": "start"})
-    televerser(debut["upload_url"], video)
+    debut = appel("POST", f"{PAGE_ID}/video_reels", data={"upload_phase": "start", **jeton_page()})
+    televerser(debut["upload_url"], video, jeton_page()["access_token"])
     appel("POST", f"{PAGE_ID}/video_reels", data={
         "upload_phase": "finish", "video_id": debut["video_id"],
-        "video_state": "PUBLISHED", "description": legende})
+        "video_state": "PUBLISHED", "description": legende, **jeton_page()})
     return {"video_id": debut["video_id"],
             "lien": f"https://www.facebook.com/reel/{debut['video_id']}"}
 
 
 def reel_instagram(video: str, legende: str) -> dict:
+    compte_instagram()
     conteneur = appel("POST", f"{IG_ID}/media", data={
         "media_type": "REELS", "upload_type": "resumable", "caption": legende,
         "share_to_feed": "true"})
