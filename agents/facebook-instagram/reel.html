@@ -79,6 +79,8 @@
   document.body.className = d.theme || "rouge";
   const $ = id => document.getElementById(id);
   $("choc").textContent = d.choc || "STOP ✋";
+  // Mot choc trop long : réduire la police pour tenir dans 960 px (la secousse grossit jusqu'à ~1,15x).
+  for (let fs = 210; fs > 90 && $("choc").scrollWidth > 960 / 1.15; fs -= 6) $("choc").style.fontSize = fs + "px";
   $("accroche").textContent = d.accroche || "Tu cherches encore un cadeau ?";
   $("pQui").textContent = d.qui || "Maman";
   $("pBudget").textContent = d.budget || "25 à 50 $";
