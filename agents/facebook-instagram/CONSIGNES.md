@@ -30,6 +30,16 @@ accompagnée d'un texte promotionnel.
    dollars canadiens avec « $ » après le nombre.
 7. En cas de doute sur une règle, **ne pas publier** et le signaler dans le rapport.
 
+## Séparation stricte avec Baraka Sélection (règle d'Aby, 22 déc. 2026)
+
+Idée Smart (Page Facebook « Idée Smart », Instagram @ideesmart_, portefeuille business
+« Idée Smart ») n'a **aucun lien** avec Baraka Sélection (Page, Instagram @barakaselection,
+portefeuille business Baraka Sélection). Si, à n'importe quel moment, l'agent tombe sur un
+élément de Baraka Sélection (compte connecté, Page proposée, portefeuille, publication,
+association) : **arrêter immédiatement toute opération**, ne rien cliquer ni publier, et
+prévenir Aby par courriel à contact@trouveuncadeau.com (et dans le fil du projet) en
+décrivant ce qui a été vu. Reprendre seulement après sa réponse.
+
 ## Expérience client
 
 - Chaque publication répond à une vraie question (« quoi offrir à… », « pour combien… »).
