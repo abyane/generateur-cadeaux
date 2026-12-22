@@ -16,11 +16,13 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
 
 ## Chaîne
 
-- Nom : **IdéeSmart**. Identifiant souhaité : @IdeeSmart (sinon @IdeeSmartCadeaux).
-- Chaîne créée par Aby avec son compte Google (chaîne de marque). **Rien de
+- Nom : **IdéeSmart**, identifiant **@IdeeSmartCadeaux** (@IdeeSmart était pris),
+  https://www.youtube.com/@IdeeSmartCadeaux (ID UCtzEznecRZ4ti37bfK0i1Xg).
+- Chaîne de marque créée le 2026-12-22 sur le compte Google personnel d'Aby. **Rien de
   Baraka Sélection** : ni nom, ni logo, ni lien, ni playlist, ni chaîne associée.
-- Photo : logo cadeau IdéeSmart ; bannière verte IdéeSmart (mêmes visuels que la Page
-  Facebook Idée Smart).
+- Photo : logo cadeau du site (`chaine/logo.jpg`) ; bannière bleue IdéeSmart
+  (`chaine/banniere.jpg`, 2560x1440, texte dans la zone visible sur tous les appareils).
+  Les deux se refont avec les .html du dossier `chaine/`.
 - Description : « Des idées cadeaux pensées pour la personne qui reçoit. Réponds à
   4 questions sur trouveuncadeau.com et reçois des idées sur mesure. Gratuit, sans
   compte. Le site contient des liens d'affiliation Amazon. »
