@@ -96,7 +96,11 @@ au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionne
 - Rendu : `node agents/facebook-instagram/rendre_reel.js reel.json reel.mp4 [musique.mp3]`
   puis vérifier quelques images (0,4 s, 5 s, 11 s, 14 s) avant de publier.
 - Publication : `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt`
-- **Musique** (choix d'Aby, 21 déc. 2026 : libre de droits, publication automatique) :
+- **Musique** : pistes originales composées par `musique.py` (`python musique.py dossier`,
+  4 styles de 15 s calés sur le Reel : impact à 0 s, refrain à 1,9 s), déjà dans le dossier
+  musique en mp3. On peut ajouter des styles dans `STYLES`. L'API Instagram ne permet pas
+  d'ajouter un son de la bibliothèque Instagram.
+- Choix d'Aby (21 déc. 2026 : libre de droits, publication automatique) :
   piocher dans `/mnt/project-files/facebook-instagram/musique/` une piste différente de
   celle du Reel précédent (voir le journal), de préférence rythmée (pop, électro, phonk).
   Chaque piste doit figurer dans `musique/licences.txt` (titre, source, licence). Jamais
