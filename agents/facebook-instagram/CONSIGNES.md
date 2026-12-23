@@ -95,7 +95,11 @@ au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionne
   éviter ») en restant dans le gabarit `reel.html` ; on peut ajouter des scènes au besoin.
 - Rendu : `node agents/facebook-instagram/rendre_reel.js reel.json reel.mp4 [musique.mp3]`
   puis vérifier quelques images (0,4 s, 5 s, 11 s, 14 s) avant de publier.
-- Publication : `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt`
+- Publication : pousser d'abord la vidéo sur la branche `claude/medias-reels`
+  (`medias-reels/AAAA-MM-JJ.mp4`) : Instagram la télécharge depuis
+  `https://raw.githubusercontent.com/abyane/generateur-cadeaux/claude/medias-reels/medias-reels/AAAA-MM-JJ.mp4`.
+  Puis `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt <URL>`.
+  Facebook reçoit le fichier directement. (rupload.facebook.com et les adresses fbcdn ne marchent pas.)
 - **Musique** : pistes originales composées par `musique.py` (`python musique.py dossier`,
   4 styles de 15 s calés sur le Reel : impact à 0 s, refrain à 1,9 s), déjà dans le dossier
   musique en mp3. On peut ajouter des styles dans `STYLES`. L'API Instagram ne permet pas

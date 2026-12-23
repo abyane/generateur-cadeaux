@@ -2,7 +2,7 @@
 
 Usage :
   python publier.py image.png legende.txt            # publication image (Page + Instagram)
-  python publier.py --reel video.mp4 legende.txt     # Reel (Page + Instagram)
+  python publier.py --reel video.mp4 legende.txt URL # Reel (Page + Instagram ; URL = copie publique de la vidéo)
   python publier.py --essai                          # vérifie l'accès, ne publie rien
 
 Configuration (variables d'environnement) :
@@ -14,7 +14,8 @@ Configuration (variables d'environnement) :
                    la valeur locale peut rester factice. Le script en tire le jeton
                    de Page (GET /{page}?fields=access_token) pour les appels Page.
   META_GRAPH_VERSION  par défaut v26.0
-  Les Reels passent aussi par rupload.facebook.com (en-tête « Authorization: OAuth <jeton> »).
+  Reels : la vidéo est d'abord poussée sur la branche claude/medias-reels (medias-reels/AAAA-MM-JJ.mp4),
+  URL = https://raw.githubusercontent.com/abyane/generateur-cadeaux/claude/medias-reels/medias-reels/AAAA-MM-JJ.mp4
 
 Étapes : 1) photo publiée sur la Page (envoi direct du fichier) ;
 2) on récupère l'adresse publique de cette photo chez Facebook ;
@@ -34,7 +35,6 @@ PAGE_ID = os.environ.get("META_PAGE_ID", "1532976396563031")
 IG_ID = os.environ.get("META_IG_USER_ID", "")
 JETON = os.environ.get("META_PAGE_TOKEN", "jeton-factice-remplace-par-le-proxy")
 ENTETES = {"Authorization": f"Bearer {JETON}"}
-RUPLOAD = {"Authorization": f"OAuth {JETON}"}
 
 
 def appel(methode: str, chemin: str, **kwargs) -> dict:
@@ -75,7 +75,7 @@ def publier_facebook(image: str, legende: str) -> dict:
         photo = appel("POST", f"{PAGE_ID}/photos",
                       data={"caption": legende, "published": "true", **jeton_page()},
                       files={"source": (os.path.basename(image), f, "image/png")})
-    infos = appel("GET", photo["id"], params={"fields": "images,link"})
+    infos = appel("GET", photo["id"], params={"fields": "images,link", **jeton_page()})
     plus_grande = max(infos["images"], key=lambda i: i["width"])
     return {"photo_id": photo["id"], "post_id": photo.get("post_id"),
             "lien": infos.get("link"), "url_image": plus_grande["source"]}
@@ -96,34 +96,24 @@ def publier_instagram(url_image: str, legende: str) -> dict:
     return {"media_id": media["id"], "lien": lien}
 
 
-def televerser(url: str, video: str, jeton: str = "") -> None:
-    taille = os.path.getsize(video)
-    entete = {"Authorization": f"OAuth {jeton}"} if jeton else RUPLOAD
-    with open(video, "rb") as f:
-        r = requests.post(url, headers={**entete, "offset": "0", "file_size": str(taille)},
-                          data=f, timeout=600)
-    if r.status_code >= 400:
-        raise SystemExit(f"Erreur d'envoi vidéo ({r.status_code}) : {r.text[:500]}")
-
-
 def reel_facebook(video: str, legende: str) -> dict:
-    debut = appel("POST", f"{PAGE_ID}/video_reels", data={"upload_phase": "start", **jeton_page()})
-    televerser(debut["upload_url"], video, jeton_page()["access_token"])
-    appel("POST", f"{PAGE_ID}/video_reels", data={
-        "upload_phase": "finish", "video_id": debut["video_id"],
-        "video_state": "PUBLISHED", "description": legende, **jeton_page()})
-    return {"video_id": debut["video_id"],
-            "lien": f"https://www.facebook.com/reel/{debut['video_id']}"}
+    """Envoi direct du fichier sur graph.facebook.com (Meta en fait un Reel s'il est vertical et court).
+    rupload.facebook.com n'est pas utilisé : le proxy y met le jeton système, refusé pour la Page."""
+    with open(video, "rb") as f:
+        v = appel("POST", f"{PAGE_ID}/videos", data={"description": legende, "published": "true", **jeton_page()},
+                  files={"source": (os.path.basename(video), f, "video/mp4")})
+    lien = appel("GET", v["id"], params={"fields": "permalink_url", **jeton_page()}).get("permalink_url", "")
+    return {"video_id": v["id"], "lien": "https://www.facebook.com" + lien if lien.startswith("/") else lien}
 
 
-def reel_instagram(video: str, legende: str) -> dict:
+def reel_instagram(url_publique: str, legende: str) -> dict:
+    """Instagram télécharge la vidéo depuis une adresse publique (raw.githubusercontent.com,
+    branche claude/medias-reels). Les adresses fbcdn sont refusées (erreur 2207076)."""
     compte_instagram()
     conteneur = appel("POST", f"{IG_ID}/media", data={
-        "media_type": "REELS", "upload_type": "resumable", "caption": legende,
-        "share_to_feed": "true"})
-    televerser(conteneur["uri"], video)
+        "media_type": "REELS", "video_url": url_publique, "caption": legende, "share_to_feed": "true"})
     for _ in range(60):  # le traitement vidéo peut prendre une minute ou deux
-        etat = appel("GET", conteneur["id"], params={"fields": "status_code"})
+        etat = appel("GET", conteneur["id"], params={"fields": "status_code,status"})
         if etat.get("status_code") == "FINISHED":
             break
         if etat.get("status_code") == "ERROR":
@@ -141,17 +131,16 @@ def main() -> None:
         print(json.dumps(essai(), ensure_ascii=False, indent=2))
         return
     if sys.argv[1] == "--reel":
-        video, fichier_legende = sys.argv[2], sys.argv[3]
+        video, fichier_legende, url_publique = sys.argv[2], sys.argv[3], sys.argv[4]
         legende = open(fichier_legende, encoding="utf-8").read().strip()
         resultat = {"facebook": reel_facebook(video, legende)}
-        if IG_ID:
-            resultat["instagram"] = reel_instagram(video, legende)
+        resultat["instagram"] = reel_instagram(url_publique, legende)
         print(json.dumps(resultat, ensure_ascii=False, indent=2))
         return
     image, fichier_legende = sys.argv[1], sys.argv[2]
     legende = open(fichier_legende, encoding="utf-8").read().strip()
     resultat = {"facebook": publier_facebook(image, legende)}
-    if IG_ID:
+    if compte_instagram():
         resultat["instagram"] = publier_instagram(resultat["facebook"]["url_image"], legende)
     print(json.dumps(resultat, ensure_ascii=False, indent=2))
 
