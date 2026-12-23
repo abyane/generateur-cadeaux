@@ -100,7 +100,11 @@ au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionne
   `https://raw.githubusercontent.com/abyane/generateur-cadeaux/claude/medias-reels/medias-reels/AAAA-MM-JJ.mp4`.
   Puis `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt <URL>`.
   Facebook reçoit le fichier directement. (rupload.facebook.com et les adresses fbcdn ne marchent pas.)
-- **Musique** (choix d'Aby, 21 déc. 2026 : libre de droits, publication automatique) :
+- **Musique** : pistes originales composées par `musique.py` (`python musique.py dossier`,
+  4 styles de 15 s calés sur le Reel : impact à 0 s, refrain à 1,9 s), déjà dans le dossier
+  musique en mp3. On peut ajouter des styles dans `STYLES`. L'API Instagram ne permet pas
+  d'ajouter un son de la bibliothèque Instagram.
+- Choix d'Aby (21 déc. 2026 : libre de droits, publication automatique) :
   piocher dans `/mnt/project-files/facebook-instagram/musique/` une piste différente de
   celle du Reel précédent (voir le journal), de préférence rythmée (pop, électro, phonk).
   Chaque piste doit figurer dans `musique/licences.txt` (titre, source, licence). Jamais
