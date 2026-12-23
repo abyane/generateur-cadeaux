@@ -40,11 +40,15 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
    titre piège (le titre dit ce que montre la vidéo).
 3. **Visuels maison seulement** : gabarit de l'agent TikTok, aucune photo Amazon ni
    image de marque.
-4. **Musique avec droits** : seulement des pistes de la **Bibliothèque audio de YouTube**
-   (YouTube Studio > Bibliothèque audio) marquées « Aucune attribution requise »,
-   ou, dans l'app YouTube, les sons proposés pour les Shorts. Chaque piste téléchargée
-   va dans `youtube/musique/` des fichiers du projet et est notée dans `licences.txt`
-   (titre ; artiste ; lien ; licence). Jamais de chanson prise ailleurs.
+4. **Musique avec droits** : seulement des pistes de la **Bibliothèque audio de YouTube**.
+   Méthode courante : après la programmation, ouvrir chaque Short dans YouTube Studio >
+   Montage (`studio.youtube.com/video/<id>/editor`) > Audio, filtre « Attribution non
+   requise » + recherche du titre, « + », Enregistrer, cocher « Je comprends », Confirmer.
+   La date de programmation est conservée. Si YouTube affiche « Attribution requise »
+   (ex. Kevin MacLeod, CC BY 4.0), ajouter le crédit dans la description. Noter chaque
+   piste dans `youtube/musique/licences.txt` des fichiers du projet. Une piste par Short,
+   accordée à `ambianceMusique`, sans répéter la même dans la semaine. Jamais de chanson
+   prise ailleurs. (`--musique` du générateur reste possible avec des fichiers téléchargés.)
 5. **Déclarations YouTube** : « Conçue pour les enfants » = Non (public visé : 18 ans et
    plus qui offrent des cadeaux) ; « contenu modifié ou synthétique » = Non (visuels
    graphiques, rien de réaliste). Pour les jouets, rappeler de vérifier l'âge indiqué
@@ -105,6 +109,9 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
      par leur `name` (VIDEO_MADE_FOR_KIDS_NOT_MFK, VIDEO_HAS_ALTERED_CONTENT_NO,
      VIDEO_PAID_PRODUCT_PLACEMENT_NOTIFY/NO) ; tags, date et heure en frappe réelle,
      après avoir vérifié que le bon champ a le focus. Retirer ensuite le dossier temporaire.
+     Le navigateur peut être sur un autre compte YouTube (autre projet d'Aby) : passer à
+     IdéeSmart par le menu du compte, ne jamais toucher à Baraka Sélection, et remettre
+     le compte d'origine à la fin.
      Jours sans vidéo TikTok (ex. 24-25 déc.) : un fichier dans `agents/youtube/semaines/`.
    - Phase 2 (après l'audit de l'API YouTube) : `python agents/youtube/publier.py
      dossier-shorts` téléverse et programme tout seul. Avant l'audit, l'API garde les
