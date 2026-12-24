@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Produit en vedette – Facebook / Instagram</title>
+<!--
+  Gabarit haut de gamme 1080 x 1350 : un seul produit et pourquoi c'est un bon cadeau.
+  Contenu dans l'adresse : vedette.html#<JSON encodé>
+  {
+    "gabarit": "vedette.html",
+    "collection": "Sélection Saint-Valentin",      // petite ligne en capitales espacées
+    "titre": "Coffret de thés",                     // nom du produit, court
+    "accroche": "pour elle",                        // ligne en italique sous le titre
+    "pour": "Pour elle · 25 à 50 $",                // public + fourchette de budget (jamais un prix exact)
+    "raisons": ["…", "…", "…"],                      // 3 ou 4 raisons courtes
+    "mot": "Un rituel rien qu'à elle, chaque matin.", // phrase finale en italique (facultatif)
+    "theme": "nuit" | "bordeaux" | "emeraude" | "ivoire",
+    "motif": "coeurs" | "boules" | "ruban"
+  }
+  Visuel maison uniquement : aucune photo de produit Amazon.
+-->
+<style>
+  @font-face { font-family: "Playfair"; font-style: normal; font-weight: 400 900; src: url("polices/playfair-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-style: italic; font-weight: 400 900; src: url("polices/playfair-italic.woff2") format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body { font-family: "Inter", system-ui, sans-serif; position: relative; color: var(--texte);
+    background: radial-gradient(ellipse at 50% 28%, var(--fond1), var(--fond2) 78%); }
+  body.nuit     { --fond1:#2b2724; --fond2:#0b0a09; --texte:#f6efe2; --doux:#cfc4b0; --or1:#f6e3a8; --or2:#c9a14a; --or3:#8a6a26; --carte:rgba(255,255,255,.04); }
+  body.bordeaux { --fond1:#6b1a2b; --fond2:#2a0710; --texte:#fbeef0; --doux:#e7c3ca; --or1:#f9dcc4; --or2:#d9a07e; --or3:#9a5e45; --carte:rgba(255,255,255,.05); }
+  body.emeraude { --fond1:#1d4a3b; --fond2:#08201a; --texte:#f1f4ee; --doux:#c3d3c8; --or1:#f6e3a8; --or2:#c9a14a; --or3:#8a6a26; --carte:rgba(255,255,255,.04); }
+  body.ivoire   { --fond1:#fffaf1; --fond2:#efe4d1; --texte:#2b2420; --doux:#6d5f52; --or1:#d9b45e; --or2:#a8812f; --or3:#6e521a; --carte:rgba(120,90,40,.06); }
+
+  /* Cadre doré fin + coins */
+  .cadre { position: absolute; inset: 34px; border: 2px solid var(--or2); opacity: .8; }
+  .cadre::after { content: ""; position: absolute; inset: 10px; border: 1px solid var(--or3); opacity: .6; }
+  .grain { position: absolute; inset: 0; opacity: .07; pointer-events: none;
+    background-image: radial-gradient(#fff 1px, transparent 1.2px); background-size: 6px 6px; }
+  body.ivoire .grain { opacity: .05; background-image: radial-gradient(#7a5a20 1px, transparent 1.2px); }
+  .eclats { position: absolute; inset: 0; pointer-events: none; }
+
+  .contenu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    padding: 150px 110px 110px; text-align: center; }
+  .collection { font-size: 25px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase;
+    color: var(--or2); margin-left: .42em; }
+  .filet { width: 260px; height: 2px; margin: 26px auto 0;
+    background: linear-gradient(90deg, transparent, var(--or2), transparent); }
+  .or { background: linear-gradient(180deg, var(--or1) 0%, var(--or2) 55%, var(--or3) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-family: "Playfair", serif; font-weight: 800; font-size: 104px; line-height: 1.02;
+    margin-top: 40px; letter-spacing: -.01em; }
+  .accroche { font-family: "Playfair", serif; font-style: italic; font-weight: 600; font-size: 66px;
+    margin-top: 6px; }
+  .pour { margin-top: 26px; font-size: 30px; font-weight: 500; color: var(--doux); letter-spacing: .04em; }
+
+  .pourquoi { margin-top: 54px; width: 100%; padding: 40px 56px 34px; background: var(--carte);
+    border-top: 1px solid var(--or3); border-bottom: 1px solid var(--or3); }
+  .pourquoi h2 { font-size: 22px; font-weight: 700; letter-spacing: .38em; text-transform: uppercase;
+    color: var(--or2); margin-left: .38em; }
+  .pourquoi ul { list-style: none; margin-top: 22px; }
+  .pourquoi li { font-family: "Playfair", serif; font-weight: 600; font-size: 38px; line-height: 1.25;
+    padding: 13px 0; display: flex; align-items: baseline; justify-content: center; gap: 22px; }
+  .pourquoi li::before { content: "◆"; font-family: "Inter", sans-serif; font-size: 20px; color: var(--or2);
+    transform: translateY(-6px); }
+  .mot { margin-top: 34px; font-family: "Playfair", serif; font-style: italic; font-size: 36px; color: var(--doux); }
+
+  .signature { position: absolute; bottom: 92px; left: 0; right: 0; text-align: center; }
+  .signature b { display: block; font-size: 34px; font-weight: 700; letter-spacing: .2em; }
+  .signature span { display: block; margin-top: 10px; font-size: 21px; letter-spacing: .28em;
+    text-transform: uppercase; color: var(--doux); }
+</style>
+</head>
+<body class="nuit">
+  <div class="grain"></div>
+  <svg class="eclats" id="eclats" viewBox="0 0 1080 1350" aria-hidden="true"></svg>
+  <div class="cadre"></div>
+  <div class="contenu">
+    <div class="collection" id="collection"></div>
+    <div class="filet"></div>
+    <h1 class="or" id="titre"></h1>
+    <div class="accroche or" id="accroche"></div>
+    <div class="pour" id="pour"></div>
+    <div class="pourquoi" id="bloc">
+      <h2>Pourquoi on l'adore</h2>
+      <ul id="raisons"></ul>
+    </div>
+    <div class="mot" id="mot"></div>
+  </div>
+  <div class="signature"><b class="or">IDÉESMART</b><span>trouveuncadeau.com · générateur gratuit</span></div>
+<script>
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  const $ = id => document.getElementById(id);
+  document.body.className = d.theme || "nuit";
+  $("collection").textContent = d.collection || "Idée cadeau";
+  $("titre").textContent = d.titre || "";
+  $("accroche").textContent = d.accroche || "";
+  if (!d.accroche) $("accroche").remove();
+  $("pour").textContent = d.pour || "";
+  (d.raisons || []).slice(0, 4).forEach(t => { const li = document.createElement("li"); li.textContent = t; $("raisons").appendChild(li); });
+  $("mot").textContent = d.mot || "";
+
+  // Une fois les polices chargées : titre sur 2 lignes au plus, et rien ne touche la signature.
+  window.pret = document.fonts.ready.then(() => {
+    const h1 = $("titre");
+    for (let fs = 104; fs > 60 && h1.offsetHeight > fs * 1.02 * 2 + 4; fs -= 4) h1.style.fontSize = fs + "px";
+    const limite = document.querySelector(".signature").getBoundingClientRect().top - 30;
+    const mot = $("mot");
+    if (mot.getBoundingClientRect().bottom > limite) mot.remove();
+    const bloc = $("bloc").getBoundingClientRect();
+    if (bloc.bottom > limite) document.querySelector(".contenu").style.paddingTop = Math.max(90, 150 - (bloc.bottom - limite)) + "px";
+  });
+
+  // Motifs dorés en SVG (dessinés ici, aucune image externe).
+  const ns = "http://www.w3.org/2000/svg", svg = $("eclats");
+  const style = getComputedStyle(document.body);
+  const or2 = style.getPropertyValue("--or2").trim(), or1 = style.getPropertyValue("--or1").trim();
+  const el = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const etoile = (x, y, r, o) => el("path", { d: `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`, fill: or1, opacity: o });
+  [[120, 250, 14, .9], [960, 330, 18, .9], [150, 900, 10, .7], [935, 960, 13, .8], [210, 1180, 8, .6], [880, 1190, 9, .6], [540, 96, 9, .7]]
+    .forEach(a => etoile(...a));
+  const coeur = (x, y, s, o, rot) => el("path", { d: "M0 6C0 -2 -10 -6 -14 0C-18 6 -10 14 0 22C10 14 18 6 14 0C10 -6 0 -2 0 6Z",
+    transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})`, fill: "none", stroke: or2, "stroke-width": 1.6 / s, opacity: o });
+  const boule = (x, len, r, o) => { el("line", { x1: x, y1: 36, x2: x, y2: 36 + len, stroke: or2, "stroke-width": 1.5, opacity: o });
+    el("circle", { cx: x, cy: 36 + len + r, r, fill: "none", stroke: or2, "stroke-width": 2, opacity: o }); };
+  if (d.motif === "coeurs") {
+    coeur(150, 160, 2.6, .85, -14); coeur(930, 175, 2.0, .7, 12); coeur(940, 1225, 2.2, .6, 8); coeur(140, 1215, 1.6, .5, -10);
+  } else if (d.motif === "boules") {
+    boule(170, 50, 22, .8); boule(260, 20, 14, .6); boule(830, 26, 15, .6); boule(915, 56, 24, .8);
+  } else {
+    // Ruban : nœud stylisé en haut au centre de la signature
+    el("path", { d: "M540 1230c-40-30-90-34-96-8s46 30 96 8c50 22 102 18 96-8s-56-22-96 8z", fill: "none", stroke: or2, "stroke-width": 2, opacity: .8 });
+  }
+</script>
+</body>
+</html>

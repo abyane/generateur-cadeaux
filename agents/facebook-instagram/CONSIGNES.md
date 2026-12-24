@@ -63,6 +63,19 @@ Chaque image du jour met en avant **un seul produit** de `data/cadeaux.json` et 
 - Ne pas remettre en vedette un produit des 30 derniers jours (voir le journal).
 Les Reels du mardi et du samedi gardent le format 4 idées.
 
+### Style : de plus en plus sophistiqué (Aby, 24 déc. 2026)
+
+- Image du jour : gabarit **`vedette.html`** (`"gabarit": "vedette.html"` dans le JSON) :
+  serif Playfair dorée, cadre fin, « Pourquoi on l'adore ». Thèmes : `bordeaux` + motif
+  `coeurs` pour la Saint-Valentin, `nuit`, `emeraude`, `ivoire` pour varier. Titre court
+  (≤ 4 mots, sinon il passe sur 2 lignes), raisons de 5 à 8 mots, une phrase finale (`mot`).
+- Reels : thèmes **`luxe-bordeaux`**, `luxe-nuit`, `luxe-emeraude` (dorures, serif, paillettes).
+  Mot choc sans émoji (retiré d'office en thème luxe) : « Psst… », « Attends. », « Note ceci ».
+- Textes : ton raffiné et chaleureux, 2 émojis au plus, phrases qui font imaginer le moment
+  où l'on offre ; pas de points d'exclamation en série.
+- Chaque semaine, ajouter au moins une amélioration visible (nouveau motif, transition,
+  thème) et la noter dans le rapport du vendredi.
+
 ## Routine quotidienne (vers 19 h, heure de l'Est)
 
 1. Relire `journal.csv` (dans `/mnt/project-files/facebook-instagram/`) pour ne pas
