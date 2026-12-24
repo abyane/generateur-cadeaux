@@ -52,12 +52,37 @@ contribue par le lien en bio et les recherches de marque.
 - Liens : toujours avec utm (`utm_source=tiktok&utm_medium=social&utm_campaign=<campagne>`).
   Le lien en bio pointe vers la page la plus utile du moment.
 
+## Format prioritaire : un produit vedette (demande d'Aby, 24 déc. 2026)
+
+Chaque vidéo quotidienne met **un seul produit** du catalogue en vedette et explique
+**pourquoi c'est un bon cadeau** et pour qui. Structure (champ `etapes` du fichier de
+semaine, avec `"etiquette": "Raison"`) :
+
+1. Accroche : la personne et le moment (« Ta blonde a tout? », « 1er Saint-Valentin ensemble? »).
+2. Carte 1 : le nom du produit et pour qui il est parfait.
+3. Cartes 2 à 3 : deux raisons concrètes (utilité, émotion, souvenir).
+4. Appel : « D'autres idées pour elle/lui : trouveuncadeau.com · lien en bio ».
+
+Les listes de 5 idées restent possibles une fois par semaine au plus.
+
+**Du 31 décembre au 14 février : tout le marketing est axé sur la Saint-Valentin**
+(pour elle, pour lui, petit budget, couple récent, à distance, amis). Les vidéos
+pointent vers les guides Saint-Valentin du site quand ils sont en ligne, sinon vers le
+générateur avec `?occasion=saint-valentin`.
+
+## Musique intégrée
+
+Les vidéos sortent avec une musique originale (dossier partagé
+`facebook-instagram/musique/`, morceaux composés pour le projet, sans droits à payer).
+Ajouter le son avec ffmpeg après la génération. Un son tendance de la bibliothèque
+commerciale TikTok peut le remplacer au moment de publier.
+
 ## Calendrier des thèmes
 
 | Période | Thèmes |
 | --- | --- |
 | 22-31 déc. | après Noël, Boxing Day, cartes-cadeaux, Jour de l'an, hiver, résolutions |
-| janvier - 14 février | Saint-Valentin (pour elle, pour lui, petit budget, à distance, amis « Galentine ») |
+| 31 déc. - 14 février | Saint-Valentin en priorité (pour elle, pour lui, petit budget, à distance, amis « Galentine ») |
 | février - mars | anniversaires, hiver, relâche, cabane à sucre |
 | avril - mai | fête des Mères (2e dimanche de mai), finissants, jardinage |
 | mai - juin | fête des Pères (3e dimanche de juin), fin d'année des profs |
