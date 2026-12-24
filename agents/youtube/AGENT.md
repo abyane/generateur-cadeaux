@@ -91,6 +91,9 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
   l'appliquer, et la noter dans le rapport du vendredi avec son effet sur les vues.
   Un gabarit propre à YouTube (`agents/youtube/gabarit-produit.html`) peut remplacer
   celui de TikTok quand il fait mieux.
+- Style : mêmes thèmes chics que TikTok (gabarit partagé, PR 39) pour que les deux
+  réseaux se ressemblent. Si le fichier de semaine n'a pas de `"theme"`, mettre
+  `"velours"` (bordeaux et or) pour la Saint-Valentin ou `"prestige"` (noir et or).
 - Musique : sur YouTube, l'outil de montage de Studio n'offre que la Bibliothèque audio ;
   les sons tendance ne s'ajoutent que depuis l'app YouTube sur téléphone. On garde donc
   la Bibliothèque audio, en choisissant des morceaux entraînants et actuels.
