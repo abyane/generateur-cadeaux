@@ -6,9 +6,11 @@
 <!--
   Gabarit 1000 x 1500 utilisé par rendre-images.mjs.
   Le script injecte window.EPINGLE (une entrée de epingles.json) puis appelle dessiner().
-  Thèmes : noel, creme, valentin, prestige.
+  Thèmes : noel, creme, valentin, prestige, velours et poudre (haut de gamme, police Playfair Display).
 -->
 <style>
+  @font-face { font-family: "Playfair"; src: url("polices/PlayfairDisplay.woff2") format("woff2"); font-weight: 400 900; font-style: normal; }
+  @font-face { font-family: "Playfair"; src: url("polices/PlayfairDisplay-Italique.woff2") format("woff2"); font-weight: 400 900; font-style: italic; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1000px; height: 1500px; overflow: hidden; }
   body { font-family: "Inter", system-ui, sans-serif; }
@@ -58,6 +60,30 @@
   .t-prestige .sous { color: #cfc4ad; font-weight: 500; }
   .t-prestige .carte { background: rgba(255,255,255,.04); color: #f5ecd7; border: 3px solid #d9b46a; --trait: rgba(217,180,106,.35); --etoile: #d9b46a; }
   .t-prestige .cta { background: linear-gradient(90deg, #b8893b, #f1d593, #b8893b); color: #141210; }
+
+  /* Velours : bordeaux profond, or et serif italique (haut de gamme) */
+  .t-velours { background: radial-gradient(ellipse at 50% 28%, #5a1024 0%, #330818 55%, #1a040b 100%); color: #f6ead7; }
+  .t-velours .badge { background: transparent; color: #e2c27d; border: 2px solid #e2c27d; font-size: 26px; letter-spacing: 6px; font-weight: 600; padding: 14px 34px; }
+  .t-velours h1 { font-family: "Playfair", serif; font-style: italic; font-weight: 500; font-size: 104px; letter-spacing: -1px; line-height: 1.05; color: #f8e9c8; }
+  .t-velours .sous { color: #e2c27d; font-weight: 500; font-size: 28px; letter-spacing: 5px; text-transform: uppercase; }
+  .t-velours .carte { background: rgba(255,255,255,.035); color: #f6ead7; border: 1.5px solid rgba(226,194,125,.7); border-radius: 4px; --trait: rgba(226,194,125,.28); --etoile: #e2c27d; }
+  .t-velours .carte li { font-weight: 500; font-size: 40px; border-bottom-style: solid; border-bottom-width: 1px; }
+  .t-velours .carte li::before { content: "♥"; font-size: 26px; }
+  .t-velours .cta { background: linear-gradient(90deg, #b88a3e, #f3d996, #b88a3e); color: #2a0610; border-radius: 4px; }
+  .t-velours .cta b { font-family: "Playfair", serif; font-weight: 700; letter-spacing: .5px; }
+
+  .t-velours .carte li:last-child, .t-poudre .carte li:last-child { border-bottom: 0; }
+
+  /* Poudre : rose poudré, ivoire, bordeaux et filets dorés (haut de gamme) */
+  .t-poudre { background: linear-gradient(170deg, #fbf2ee 0%, #f3dcd6 100%); color: #5a1024; }
+  .t-poudre .badge { background: transparent; color: #a07a32; border: 2px solid #c9a45c; font-size: 26px; letter-spacing: 6px; font-weight: 600; padding: 14px 34px; }
+  .t-poudre h1 { font-family: "Playfair", serif; font-weight: 600; font-size: 100px; letter-spacing: -1px; line-height: 1.05; color: #5a1024; }
+  .t-poudre .sous { color: #a07a32; font-weight: 500; font-size: 28px; letter-spacing: 5px; text-transform: uppercase; }
+  .t-poudre .carte { background: rgba(255,255,255,.75); color: #4a0d1d; border: 1.5px solid #c9a45c; border-radius: 4px; box-shadow: 0 30px 60px rgba(90,16,36,.12); --trait: #ecd7c9; --etoile: #c9a45c; }
+  .t-poudre .carte li { font-weight: 500; font-size: 40px; border-bottom-style: solid; border-bottom-width: 1px; }
+  .t-poudre .carte li::before { content: "♥"; font-size: 26px; }
+  .t-poudre .cta { background: #5a1024; color: #f8e9c8; border-radius: 4px; }
+  .t-poudre .cta b { font-family: "Playfair", serif; font-weight: 700; letter-spacing: .5px; }
 </style>
 </head>
 <body>
@@ -107,6 +133,19 @@
       svg += coeur(880, 1420, 2.4, "#d81b4a", 0.9) + coeur(120, 1430, 1.7, "#ffffff", 0.9);
       return svg;
     },
+    velours(r) {
+      let svg = '<rect x="34" y="34" width="932" height="1432" fill="none" stroke="#e2c27d" stroke-width="2" opacity=".75"/><rect x="48" y="48" width="904" height="1404" fill="none" stroke="#e2c27d" stroke-width="1" opacity=".45"/>';
+      for (let i = 0; i < 26; i++) svg += `<circle cx="${60 + r() * 880}" cy="${60 + r() * 1380}" r="${0.8 + r() * 2.2}" fill="#f3d996" opacity="${0.25 + r() * 0.5}"/>`;
+      svg += '<path transform="translate(500 1440)" d="M0 -6 C -18 -24 -40 -6 -20 10 L0 26 L20 10 C40 -6 18 -24 0 -6 Z" fill="none" stroke="#e2c27d" stroke-width="2"/>';
+      return svg;
+    },
+    poudre(r) {
+      let svg = '<rect x="34" y="34" width="932" height="1432" fill="none" stroke="#c9a45c" stroke-width="2" opacity=".8"/><rect x="48" y="48" width="904" height="1404" fill="none" stroke="#c9a45c" stroke-width="1" opacity=".45"/>';
+      const coeur = (x, y, t, o) => `<path transform="translate(${x} ${y}) scale(${t})" d="M0 30 C -40 0 -30 -35 0 -15 C 30 -35 40 0 0 30 Z" fill="none" stroke="#c9a45c" stroke-width="${1.5 / t}" opacity="${o}"/>`;
+      for (let i = 0; i < 7; i++) svg += coeur(r() < 0.5 ? 70 + r() * 60 : 870 + r() * 60, 100 + r() * 1100, 0.5 + r() * 0.8, 0.35 + r() * 0.3);
+      svg += '<path transform="translate(500 1440)" d="M0 -6 C -18 -24 -40 -6 -20 10 L0 26 L20 10 C40 -6 18 -24 0 -6 Z" fill="#c9a45c"/>';
+      return svg;
+    },
     prestige(r) {
       let svg = '<rect x="30" y="30" width="940" height="1440" rx="24" fill="none" stroke="#d9b46a" stroke-width="2" opacity=".6"/>';
       for (let i = 0; i < 30; i++) svg += `<circle cx="${r() * 1000}" cy="${r() * 1500}" r="${1 + r() * 3}" fill="#f1d593" opacity="${0.2 + r() * 0.5}"/>`;
@@ -127,13 +166,14 @@
     // Réduit le titre s’il est trop long pour garder la carte et le bouton visibles.
     const h1 = document.getElementById("titre");
     const limite = document.querySelector(".cta").getBoundingClientRect().top - 50;
-    let taille = 92, point = 42;
     h1.style.fontSize = ""; ul.style.fontSize = "";
     ul.querySelectorAll("li").forEach((li) => (li.style.fontSize = ""));
+    let taille = parseFloat(getComputedStyle(h1).fontSize);
+    let point = parseFloat(getComputedStyle(ul.querySelector("li") || h1).fontSize);
     while (ul.getBoundingClientRect().bottom > limite && taille > 64) {
       taille -= 4;
       h1.style.fontSize = taille + "px";
-      if (taille % 8 === 0 && point > 34) {
+      if (Math.round(taille) % 8 === 0 && point > 34) {
         point -= 2;
         ul.querySelectorAll("li").forEach((li) => (li.style.fontSize = point + "px"));
       }

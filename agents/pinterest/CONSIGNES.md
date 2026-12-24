@@ -39,6 +39,7 @@ Aby a autorisé la fusion autonome dans GitHub (21 déc. 2026) : l'agent fusionn
 - Choisir le produit dans une page du site qui l’affiche avec son lien Amazon.ca, et lier l’épingle à cette page avec l’ancre de sa section (ex. `occasions/cadeau-saint-valentin.html#sv-lui`). Si la page n’a pas d’ancre pour ce produit, prendre l’ancre de sa section.
 - Les raisons viennent de la description du produit sur la page et de son usage réel : aucune caractéristique technique, marque, prix ou note inventée. Le prix n’est mentionné que si la page le classe dans cette tranche (ex. section « Moins de 25 $ »).
 - Description : terminer par « Lien affilié Amazon.ca sur le site. »
+- **Style haut de gamme, toujours plus soigné** (demande d’Aby, 24 déc.) : thèmes `velours` (bordeaux, or, serif italique) et `poudre` (rose poudré, bordeaux, filets dorés), en alternance. Textes courts et élégants, aucune surcharge. Chaque lot doit être au moins aussi beau que le précédent : regarder les images, corriger tout ce qui déborde, chevauche ou fait « bon marché », et améliorer le gabarit quand une idée rend l’ensemble plus raffiné.
 - Varier : elle, lui, à deux, moins de 25 $, cocooning, amis et famille ; ne jamais reprendre un produit déjà épinglé.
 
 ## Rejoindre le plus de monde au Canada

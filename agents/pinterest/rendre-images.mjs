@@ -19,6 +19,9 @@ mkdirSync(dossierImages, { recursive: true });
 const navigateur = await chromium.launch();
 const page = await navigateur.newPage({ viewport: { width: 1000, height: 1500 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(join(ici, "gabarit.html")).href);
+await page.evaluate(() =>
+  Promise.all(["500 italic 100px Playfair", "600 100px Playfair", "700 50px Playfair"].map((f) => document.fonts.load(f))),
+);
 await page.evaluate(() => document.fonts.ready);
 
 let cree = 0;
