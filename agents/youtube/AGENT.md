@@ -72,6 +72,15 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
   mots-clics dont #shorts.
 - Rythme : 1 Short par jour, programmé à 19 h (heure de l'Est). Pause possible le 24 et
   le 25 décembre (comme TikTok).
+- **Demande d'Aby (2026-12-24)** : à partir des Shorts du 31 décembre, le marketing est
+  axé sur la **Saint-Valentin** (14 février), et chaque Short quotidien met en vedette
+  **un seul produit** du site, en disant pourquoi ce serait un cadeau cool à offrir
+  (2 ou 3 raisons concrètes : à qui il plaît, ce qu'il apporte, son prix). Titre du
+  genre « Un cadeau de Saint-Valentin qu'il/elle va vraiment utiliser ». Le produit
+  vient de `data/cadeaux.json` (lien Amazon existant, divulgation obligatoire). Lien
+  vers le guide de Saint-Valentin du site quand il existe. Si le fichier de semaine
+  TikTok ne suit pas encore ce format, l'agent écrit lui-même son fichier dans
+  `agents/youtube/semaines/` plutôt que d'attendre.
 - Playlists : « Idées cadeaux pour elle », « pour lui », « petit budget », « par
   occasion ». Ajouter chaque Short à la bonne playlist.
 - Plus tard (si les Shorts marchent) : une vidéo longue par mois (8-10 min, « 20 idées
