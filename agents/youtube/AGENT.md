@@ -81,6 +81,19 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
   vers le guide de Saint-Valentin du site quand il existe. Si le fichier de semaine
   TikTok ne suit pas encore ce format, l'agent écrit lui-même son fichier dans
   `agents/youtube/semaines/` plutôt que d'attendre.
+- **Qualité en hausse continue (demande d'Aby, 2026-12-24)** : garder le rythme et rendre
+  chaque lot plus soigné que le précédent. Repères pour un Short « produit vedette » :
+  photo du produit en grand dès la 1re seconde, accroche en question, 2 ou 3 raisons
+  qui apparaissent une à une avec un léger mouvement, prix et note visibles, palette
+  Saint-Valentin cohérente (rouge, rose, crème) avec le logo IdéeSmart, sous-titres
+  lisibles sans le son, musique qui suit le rythme, fin sur trouveuncadeau.com. Chaque
+  semaine, choisir **une** amélioration concrète (gabarit, rythme, titre, miniature),
+  l'appliquer, et la noter dans le rapport du vendredi avec son effet sur les vues.
+  Un gabarit propre à YouTube (`agents/youtube/gabarit-produit.html`) peut remplacer
+  celui de TikTok quand il fait mieux.
+- Musique : sur YouTube, l'outil de montage de Studio n'offre que la Bibliothèque audio ;
+  les sons tendance ne s'ajoutent que depuis l'app YouTube sur téléphone. On garde donc
+  la Bibliothèque audio, en choisissant des morceaux entraînants et actuels.
 - Playlists : « Idées cadeaux pour elle », « pour lui », « petit budget », « par
   occasion ». Ajouter chaque Short à la bonne playlist.
 - Plus tard (si les Shorts marchent) : une vidéo longue par mois (8-10 min, « 20 idées
