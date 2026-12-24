@@ -32,6 +32,15 @@ Aby a autorisé la fusion autonome dans GitHub (21 déc. 2026) : l'agent fusionn
 6. **Sécurité des enfants.** Toute épingle sur des cadeaux pour enfants renvoie aussi vers le guide sécurité ou mentionne de vérifier l’âge recommandé.
 7. **Pas de spam.** Une épingle par jour, pas de mots-clés en rafale (4 mots-clics au plus), pas de copie d’une épingle déjà publiée.
 
+## Ligne éditoriale (décidée par Aby le 24 déc. 2026)
+
+- **Jusqu’au 14 février 2027 : tout miser sur la Saint-Valentin.** Après, suivre le calendrier saisonnier ci-dessous (Fête des Mères ensuite).
+- **Une épingle = un produit vedette.** Chaque jour, mettre en avant UN produit du catalogue et dire pourquoi c’est un bon cadeau (3 ou 4 raisons courtes et vraies). Badge « Idée Saint-Valentin » (ou « Moins de 25 $ »), titre d’image = le produit, sous-titre « Pourquoi c’est un bon cadeau ».
+- Choisir le produit dans une page du site qui l’affiche avec son lien Amazon.ca, et lier l’épingle à cette page avec l’ancre de sa section (ex. `occasions/cadeau-saint-valentin.html#sv-lui`). Si la page n’a pas d’ancre pour ce produit, prendre l’ancre de sa section.
+- Les raisons viennent de la description du produit sur la page et de son usage réel : aucune caractéristique technique, marque, prix ou note inventée. Le prix n’est mentionné que si la page le classe dans cette tranche (ex. section « Moins de 25 $ »).
+- Description : terminer par « Lien affilié Amazon.ca sur le site. »
+- Varier : elle, lui, à deux, moins de 25 $, cocooning, amis et famille ; ne jamais reprendre un produit déjà épinglé.
+
 ## Rejoindre le plus de monde au Canada
 
 - Français canadien naturel, tutoiement, dollars canadiens, références québécoises et canadiennes (achat local, hiver, Boxing Day, Fête des Mères en mai, etc.).
