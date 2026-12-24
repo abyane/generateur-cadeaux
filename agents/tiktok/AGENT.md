@@ -77,6 +77,15 @@ Les vidéos sortent avec une musique originale (dossier partagé
 Ajouter le son avec ffmpeg après la génération. Un son tendance de la bibliothèque
 commerciale TikTok peut le remplacer au moment de publier.
 
+## Style visuel : toujours plus sophistiqué
+
+Demande de la personne responsable (24 déc. 2026) : garder le rythme et rendre les publications de plus en plus sophistiquées.
+
+- Par défaut, utiliser les thèmes chics du gabarit : `"theme": "velours"` (bordeaux et or, idéal Saint-Valentin) ou `"theme": "prestige"` (noir et or). Titres à empattements, cartes à filet doré, paillettes dorées.
+- Les thèmes colorés (vert, nuit, rouge, hiver, rose) restent pour les sujets légers ou pratiques.
+- Textes courts et soignés : une accroche élégante, pas de majuscules criardes, au plus 2 émojis par légende.
+- Chaque vendredi, regarder les vidéos de la semaine et noter dans le rapport une amélioration visuelle à essayer la semaine suivante.
+
 ## Calendrier des thèmes
 
 | Période | Thèmes |
