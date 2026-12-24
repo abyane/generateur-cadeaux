@@ -50,13 +50,26 @@ décrivant ce qui a été vu. Reprendre seulement après sa réponse.
 - Le générateur accepte `?occasion=&relation=&age=&budget=` : l'utiliser pour envoyer
   directement vers une sélection préremplie.
 
+## Format de la publication quotidienne : un produit en vedette (Aby, 24 déc. 2026)
+
+Chaque image du jour met en avant **un seul produit** de `data/cadeaux.json` et dit
+**pourquoi c'est un bon cadeau** :
+- `etiquette` : l'occasion (ex. « SAINT-VALENTIN ») ; `titre` : le nom du produit (≤ 6 mots) ;
+  `sous_titre` : pour qui + budget (« Pour elle · 25 à 50 $ ») ;
+  `idees` : 3 ou 4 raisons courtes et concrètes (« Elle y pensera chaque matin »).
+- Texte : accroche, puis 2 ou 3 phrases sur ce que la personne va vivre avec ce cadeau,
+  à qui il convient (et à qui non), et l'appel au générateur pour d'autres idées.
+- Jamais de prix précis, de note ni d'avis inventés ; pas de photo Amazon (visuel maison).
+- Ne pas remettre en vedette un produit des 30 derniers jours (voir le journal).
+Les Reels du mardi et du samedi gardent le format 4 idées.
+
 ## Routine quotidienne (vers 19 h, heure de l'Est)
 
 1. Relire `journal.csv` (dans `/mnt/project-files/facebook-instagram/`) pour ne pas
    répéter un thème des 14 derniers jours.
 2. Choisir le thème du jour selon le calendrier ci-dessous, en alternant
    personnes (elle, lui, ados, grands-parents, collègues), budgets et passions.
-3. Choisir 4 idées réelles dans `data/cadeaux.json` qui correspondent au thème.
+3. Choisir le produit du jour dans `data/cadeaux.json` (format ci-dessus).
 4. Écrire `contenu.json` (etiquette, titre ≤ 6 mots, sous_titre, 4 idées, theme) et le
    texte (voir modèle), puis rendre l'image :
    `node agents/facebook-instagram/rendre_visuel.js contenu.json visuel.png`
@@ -115,16 +128,16 @@ au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionne
 
 ## Calendrier des thèmes
 
+Ligne d'Aby (24 déc. 2026) : **le marketing s'axe sur la Saint-Valentin** dès que Noël est passé.
+
 | Période | Thème principal | Page liée |
 |---|---|---|
-| jusqu'au 24 déc. | Noël dernière minute, cartes-cadeaux | `pages/cadeaux-noel-derniere-minute.html` |
-| 26-31 déc. | Boxing Day, se gâter, cadeaux de remerciement | page Noël, `guide-petites-attentions-remerciement` |
-| janvier | Anniversaires d'hiver, crémaillère, collègues ; dès le 15 : Saint-Valentin | guides correspondants |
-| 1-14 février | Saint-Valentin (pour elle, pour lui, petits budgets, couples) | guides romantiques / Saint-Valentin |
+| jusqu'au 25 déc. | Noël dernière minute | `pages/cadeaux-noel-derniere-minute.html` |
+| 26 déc.-14 févr. | **Saint-Valentin** : pour elle, pour lui, petits budgets, couples, amis (Galentine), expériences à deux | `occasions/cadeau-saint-valentin.html`, puis les guides Saint-Valentin publiés chaque semaine, `pages/guide-cadeaux-romantiques.html` |
 | ensuite | Fête des mères (mai), des pères (juin), rentrée, Halloween, Noël | selon le plan éditorial |
 
-Les autres jours : idées par personne, par budget ou par passion (café, lecture, techno,
-plein air, cuisine), et rappel du générateur.
+Pendant la période Saint-Valentin, au plus 1 publication sur 7 peut porter sur un autre
+sujet (anniversaire d'hiver, crémaillère) pour garder la page variée.
 
 ## Rapport du vendredi
 
