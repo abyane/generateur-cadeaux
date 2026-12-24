@@ -16,11 +16,13 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
 
 ## Chaîne
 
-- Nom : **IdéeSmart**. Identifiant souhaité : @IdeeSmart (sinon @IdeeSmartCadeaux).
-- Chaîne créée par Aby avec son compte Google (chaîne de marque). **Rien de
+- Nom : **IdéeSmart**, identifiant **@IdeeSmartCadeaux** (@IdeeSmart était pris),
+  https://www.youtube.com/@IdeeSmartCadeaux (ID UCtzEznecRZ4ti37bfK0i1Xg).
+- Chaîne de marque créée le 2026-12-22 sur le compte Google personnel d'Aby. **Rien de
   Baraka Sélection** : ni nom, ni logo, ni lien, ni playlist, ni chaîne associée.
-- Photo : logo cadeau IdéeSmart ; bannière verte IdéeSmart (mêmes visuels que la Page
-  Facebook Idée Smart).
+- Photo : logo cadeau du site (`chaine/logo.jpg`) ; bannière bleue IdéeSmart
+  (`chaine/banniere.jpg`, 2560x1440, texte dans la zone visible sur tous les appareils).
+  Les deux se refont avec les .html du dossier `chaine/`.
 - Description : « Des idées cadeaux pensées pour la personne qui reçoit. Réponds à
   4 questions sur trouveuncadeau.com et reçois des idées sur mesure. Gratuit, sans
   compte. Le site contient des liens d'affiliation Amazon. »
@@ -38,11 +40,15 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
    titre piège (le titre dit ce que montre la vidéo).
 3. **Visuels maison seulement** : gabarit de l'agent TikTok, aucune photo Amazon ni
    image de marque.
-4. **Musique avec droits** : seulement des pistes de la **Bibliothèque audio de YouTube**
-   (YouTube Studio > Bibliothèque audio) marquées « Aucune attribution requise »,
-   ou, dans l'app YouTube, les sons proposés pour les Shorts. Chaque piste téléchargée
-   va dans `youtube/musique/` des fichiers du projet et est notée dans `licences.txt`
-   (titre ; artiste ; lien ; licence). Jamais de chanson prise ailleurs.
+4. **Musique avec droits** : seulement des pistes de la **Bibliothèque audio de YouTube**.
+   Méthode courante : après la programmation, ouvrir chaque Short dans YouTube Studio >
+   Montage (`studio.youtube.com/video/<id>/editor`) > Audio, filtre « Attribution non
+   requise » + recherche du titre, « + », Enregistrer, cocher « Je comprends », Confirmer.
+   La date de programmation est conservée. Si YouTube affiche « Attribution requise »
+   (ex. Kevin MacLeod, CC BY 4.0), ajouter le crédit dans la description. Noter chaque
+   piste dans `youtube/musique/licences.txt` des fichiers du projet. Une piste par Short,
+   accordée à `ambianceMusique`, sans répéter la même dans la semaine. Jamais de chanson
+   prise ailleurs. (`--musique` du générateur reste possible avec des fichiers téléchargés.)
 5. **Déclarations YouTube** : « Conçue pour les enfants » = Non (public visé : 18 ans et
    plus qui offrent des cadeaux) ; « contenu modifié ou synthétique » = Non (visuels
    graphiques, rien de réaliste). Pour les jouets, rappeler de vérifier l'âge indiqué
@@ -93,9 +99,20 @@ Objectif chiffré du projet : 10 000 visiteurs par semaine sur le site.
    la fois) : pour chaque Short, coller titre et description de `shorts.md`, tags,
    playlist, « Conçue pour les enfants » = Non, promotion payée si indiqué, puis
    Visibilité > Programmer à la date et à 19 h.
-   - Phase 1 (maintenant) : Claude programme dans YouTube Studio par le navigateur du
-     Mac d'Aby (les fichiers sont copiés dans `~/Movies/YouTube IdéeSmart/`), ou Aby le
-     fait à partir de `shorts.md`.
+   - Phase 1 (maintenant) : Claude programme dans YouTube Studio par Chrome sur le Mac
+     d'Aby (chaîne active : IdéeSmart, à vérifier avant chaque envoi). Le sélecteur de
+     fichiers ne se pilote pas : pousser les .mp4 et `shorts.json` dans un dossier
+     temporaire de la branche de travail, puis dans la page Studio (`.../videos/upload?d=ud`)
+     faire `fetch` du fichier sur raw.githubusercontent.com et l'injecter dans
+     `input[name=Filedata]` (DataTransfer). Titre et description : `execCommand('insertText')`
+     sur `#title-textarea #textbox` et `#description-textarea #textbox` ; boutons radio
+     par leur `name` (VIDEO_MADE_FOR_KIDS_NOT_MFK, VIDEO_HAS_ALTERED_CONTENT_NO,
+     VIDEO_PAID_PRODUCT_PLACEMENT_NOTIFY/NO) ; tags, date et heure en frappe réelle,
+     après avoir vérifié que le bon champ a le focus. Retirer ensuite le dossier temporaire.
+     Le navigateur peut être sur un autre compte YouTube (autre projet d'Aby) : passer à
+     IdéeSmart par le menu du compte, ne jamais toucher à Baraka Sélection, et remettre
+     le compte d'origine à la fin.
+     Jours sans vidéo TikTok (ex. 24-25 déc.) : un fichier dans `agents/youtube/semaines/`.
    - Phase 2 (après l'audit de l'API YouTube) : `python agents/youtube/publier.py
      dossier-shorts` téléverse et programme tout seul. Avant l'audit, l'API garde les
      vidéos **privées pour toujours** : ne pas l'utiliser.

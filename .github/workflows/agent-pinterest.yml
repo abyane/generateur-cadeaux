@@ -4,7 +4,11 @@ name: Agent Pinterest - publication du jour
 
 on:
   schedule:
-    - cron: "17 9 * * *" # 4 h 17 à Montréal (heure normale), 5 h 17 l'été
+    # GitHub retarde souvent les tâches planifiées : plusieurs passages par jour, sans effet si déjà publié.
+    - cron: "17 9 * * *" # 4 h 17 à Montréal (heure normale)
+    - cron: "47 11 * * *"
+    - cron: "37 14 * * *"
+    - cron: "27 17 * * *"
     - cron: "13 13 * * 5" # rapport du vendredi, 8 h 13 à Montréal
   workflow_dispatch:
 

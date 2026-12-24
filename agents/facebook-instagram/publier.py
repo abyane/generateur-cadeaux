@@ -2,17 +2,20 @@
 
 Usage :
   python publier.py image.png legende.txt            # publication image (Page + Instagram)
-  python publier.py --reel video.mp4 legende.txt     # Reel (Page + Instagram)
+  python publier.py --reel video.mp4 legende.txt URL # Reel (Page + Instagram ; URL = copie publique de la vidéo)
   python publier.py --essai                          # vérifie l'accès, ne publie rien
 
 Configuration (variables d'environnement) :
-  META_PAGE_ID     identifiant de la Page Facebook « trouve un cadeau »
-  META_IG_USER_ID  identifiant du compte Instagram professionnel lié à la Page
-  META_PAGE_TOKEN  jeton de Page (pages_manage_posts, instagram_content_publish).
-                   S'il est enregistré comme « secret réseau » de l'environnement,
-                   le proxy l'ajoute lui-même : la valeur locale peut rester factice.
+  META_PAGE_ID     Page Facebook « Idée Smart » (par défaut 1532976396563031)
+  META_IG_USER_ID  compte Instagram pro @ideesmart_ (sinon lu sur la Page)
+  META_PAGE_TOKEN  jeton de l'utilisateur système « agent-publication » du
+                   portefeuille Idée Smart (n'expire jamais). Enregistré comme
+                   « secret réseau » de l'environnement, le proxy l'ajoute lui-même :
+                   la valeur locale peut rester factice. Le script en tire le jeton
+                   de Page (GET /{page}?fields=access_token) pour les appels Page.
   META_GRAPH_VERSION  par défaut v26.0
-  Les Reels passent aussi par rupload.facebook.com (en-tête « Authorization: OAuth <jeton> »).
+  Reels : la vidéo est d'abord poussée sur la branche claude/medias-reels (medias-reels/AAAA-MM-JJ.mp4),
+  URL = https://raw.githubusercontent.com/abyane/generateur-cadeaux/claude/medias-reels/medias-reels/AAAA-MM-JJ.mp4
 
 Étapes : 1) photo publiée sur la Page (envoi direct du fichier) ;
 2) on récupère l'adresse publique de cette photo chez Facebook ;
@@ -28,11 +31,10 @@ import requests
 
 VERSION = os.environ.get("META_GRAPH_VERSION", "v26.0")
 API = f"https://graph.facebook.com/{VERSION}"
-PAGE_ID = os.environ.get("META_PAGE_ID", "")
+PAGE_ID = os.environ.get("META_PAGE_ID", "1532976396563031")
 IG_ID = os.environ.get("META_IG_USER_ID", "")
 JETON = os.environ.get("META_PAGE_TOKEN", "jeton-factice-remplace-par-le-proxy")
 ENTETES = {"Authorization": f"Bearer {JETON}"}
-RUPLOAD = {"Authorization": f"OAuth {JETON}"}
 
 
 def appel(methode: str, chemin: str, **kwargs) -> dict:
@@ -43,24 +45,44 @@ def appel(methode: str, chemin: str, **kwargs) -> dict:
     return donnees
 
 
+_JETON_PAGE: dict = {}
+
+
+def jeton_page() -> dict:
+    """Paramètre access_token avec le jeton de Page, tiré du jeton système."""
+    if "v" not in _JETON_PAGE:
+        _JETON_PAGE["v"] = appel("GET", PAGE_ID, params={"fields": "access_token"})["access_token"]
+    return {"access_token": _JETON_PAGE["v"]}
+
+
+def compte_instagram() -> str:
+    global IG_ID
+    if not IG_ID:
+        IG_ID = appel("GET", PAGE_ID, params={"fields": "instagram_business_account"}
+                      )["instagram_business_account"]["id"]
+    return IG_ID
+
+
 def essai() -> dict:
     page = appel("GET", PAGE_ID, params={"fields": "name,link,instagram_business_account"})
-    ig = appel("GET", IG_ID, params={"fields": "username"}) if IG_ID else {}
+    ig = appel("GET", compte_instagram(), params={"fields": "username"})
+    jeton_page()  # vérifie qu'on obtient bien le jeton de Page
     return {"page": page, "instagram": ig}
 
 
 def publier_facebook(image: str, legende: str) -> dict:
     with open(image, "rb") as f:
         photo = appel("POST", f"{PAGE_ID}/photos",
-                      data={"caption": legende, "published": "true"},
+                      data={"caption": legende, "published": "true", **jeton_page()},
                       files={"source": (os.path.basename(image), f, "image/png")})
-    infos = appel("GET", photo["id"], params={"fields": "images,link"})
+    infos = appel("GET", photo["id"], params={"fields": "images,link", **jeton_page()})
     plus_grande = max(infos["images"], key=lambda i: i["width"])
     return {"photo_id": photo["id"], "post_id": photo.get("post_id"),
             "lien": infos.get("link"), "url_image": plus_grande["source"]}
 
 
 def publier_instagram(url_image: str, legende: str) -> dict:
+    compte_instagram()
     conteneur = appel("POST", f"{IG_ID}/media", data={"image_url": url_image, "caption": legende})
     for _ in range(20):  # attendre que Meta ait traité l'image
         etat = appel("GET", conteneur["id"], params={"fields": "status_code"})
@@ -74,32 +96,24 @@ def publier_instagram(url_image: str, legende: str) -> dict:
     return {"media_id": media["id"], "lien": lien}
 
 
-def televerser(url: str, video: str) -> None:
-    taille = os.path.getsize(video)
-    with open(video, "rb") as f:
-        r = requests.post(url, headers={**RUPLOAD, "offset": "0", "file_size": str(taille)},
-                          data=f, timeout=600)
-    if r.status_code >= 400:
-        raise SystemExit(f"Erreur d'envoi vidéo ({r.status_code}) : {r.text[:500]}")
-
-
 def reel_facebook(video: str, legende: str) -> dict:
-    debut = appel("POST", f"{PAGE_ID}/video_reels", data={"upload_phase": "start"})
-    televerser(debut["upload_url"], video)
-    appel("POST", f"{PAGE_ID}/video_reels", data={
-        "upload_phase": "finish", "video_id": debut["video_id"],
-        "video_state": "PUBLISHED", "description": legende})
-    return {"video_id": debut["video_id"],
-            "lien": f"https://www.facebook.com/reel/{debut['video_id']}"}
+    """Envoi direct du fichier sur graph.facebook.com (Meta en fait un Reel s'il est vertical et court).
+    rupload.facebook.com n'est pas utilisé : le proxy y met le jeton système, refusé pour la Page."""
+    with open(video, "rb") as f:
+        v = appel("POST", f"{PAGE_ID}/videos", data={"description": legende, "published": "true", **jeton_page()},
+                  files={"source": (os.path.basename(video), f, "video/mp4")})
+    lien = appel("GET", v["id"], params={"fields": "permalink_url", **jeton_page()}).get("permalink_url", "")
+    return {"video_id": v["id"], "lien": "https://www.facebook.com" + lien if lien.startswith("/") else lien}
 
 
-def reel_instagram(video: str, legende: str) -> dict:
+def reel_instagram(url_publique: str, legende: str) -> dict:
+    """Instagram télécharge la vidéo depuis une adresse publique (raw.githubusercontent.com,
+    branche claude/medias-reels). Les adresses fbcdn sont refusées (erreur 2207076)."""
+    compte_instagram()
     conteneur = appel("POST", f"{IG_ID}/media", data={
-        "media_type": "REELS", "upload_type": "resumable", "caption": legende,
-        "share_to_feed": "true"})
-    televerser(conteneur["uri"], video)
+        "media_type": "REELS", "video_url": url_publique, "caption": legende, "share_to_feed": "true"})
     for _ in range(60):  # le traitement vidéo peut prendre une minute ou deux
-        etat = appel("GET", conteneur["id"], params={"fields": "status_code"})
+        etat = appel("GET", conteneur["id"], params={"fields": "status_code,status"})
         if etat.get("status_code") == "FINISHED":
             break
         if etat.get("status_code") == "ERROR":
@@ -117,17 +131,16 @@ def main() -> None:
         print(json.dumps(essai(), ensure_ascii=False, indent=2))
         return
     if sys.argv[1] == "--reel":
-        video, fichier_legende = sys.argv[2], sys.argv[3]
+        video, fichier_legende, url_publique = sys.argv[2], sys.argv[3], sys.argv[4]
         legende = open(fichier_legende, encoding="utf-8").read().strip()
         resultat = {"facebook": reel_facebook(video, legende)}
-        if IG_ID:
-            resultat["instagram"] = reel_instagram(video, legende)
+        resultat["instagram"] = reel_instagram(url_publique, legende)
         print(json.dumps(resultat, ensure_ascii=False, indent=2))
         return
     image, fichier_legende = sys.argv[1], sys.argv[2]
     legende = open(fichier_legende, encoding="utf-8").read().strip()
     resultat = {"facebook": publier_facebook(image, legende)}
-    if IG_ID:
+    if compte_instagram():
         resultat["instagram"] = publier_instagram(resultat["facebook"]["url_image"], legende)
     print(json.dumps(resultat, ensure_ascii=False, indent=2))
 

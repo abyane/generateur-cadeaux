@@ -1,0 +1,43 @@
+{
+  "semaine": "2026-12-24",
+  "videos": [
+    {
+      "fichier": "2026-12-24-veille-de-noel-sans-cadeau",
+      "date": "2026-12-24",
+      "theme": "rouge",
+      "accroche": "C'est le 24 et il te manque *un cadeau*?",
+      "sousAccroche": "3 idées qui marchent encore ce soir",
+      "etapes": [
+        { "nom": "Une carte-cadeau électronique", "pourquoi": "Elle arrive par courriel en quelques minutes. Glisse-la dans une belle carte." },
+        { "nom": "Une expérience à vivre ensemble", "pourquoi": "Un souper, une sortie, une activité : écris-la sur un « bon pour »." },
+        { "nom": "Une lettre qui vient du cœur", "pourquoi": "Trois souvenirs avec cette personne. Gratuit, et souvent le cadeau le plus gardé." }
+      ],
+      "dureeCarte": 3.8,
+      "appel": { "titre": "Et pour le *vrai* cadeau après les Fêtes", "url": "trouveuncadeau.com", "sous": "Générateur gratuit · lien en bio" },
+      "legende": "C'est le 24 et il te manque un cadeau? 😅🎄 3 idées qui marchent encore ce soir, sans livraison. Et pour choisir le vrai cadeau à offrir après les Fêtes : générateur gratuit, lien en bio 🎁",
+      "hashtags": ["#noel", "#veilledenoel", "#cadeaudernièreminute", "#cartecadeau", "#ideecadeau", "#quebec", "#noel2026"],
+      "lien": "https://trouveuncadeau.com/pages/cadeaux-noel-derniere-minute.html?utm_source=tiktok&utm_medium=social&utm_campaign=fetes2026",
+      "ambianceMusique": "festive douce",
+      "produitsAffilies": false
+    },
+    {
+      "fichier": "2026-12-25-joyeux-noel-merci",
+      "date": "2026-12-25",
+      "theme": "vert",
+      "accroche": "Joyeux Noël de la part d'*IdéeSmart*",
+      "sousAccroche": "3 petits gestes qui comptent aujourd'hui",
+      "etapes": [
+        { "nom": "Dis merci pour vrai", "pourquoi": "Un message à la personne qui t'a gâté·e, avec ce que tu as aimé." },
+        { "nom": "Note les idées entendues", "pourquoi": "« J'aimerais tellement… » : garde-les pour sa fête ou l'an prochain." },
+        { "nom": "Appelle quelqu'un qui est seul", "pourquoi": "Un coup de fil, c'est parfois le plus beau cadeau du 25." }
+      ],
+      "dureeCarte": 3.8,
+      "appel": { "titre": "Une idée cadeau *pour bientôt*?", "url": "trouveuncadeau.com", "sous": "4 questions · gratuit · lien en bio" },
+      "legende": "Joyeux Noël! 🎄❤️ 3 petits gestes qui comptent aujourd'hui. Et quand tu chercheras le prochain cadeau, le générateur t'attend : lien en bio",
+      "hashtags": ["#joyeuxnoel", "#noel", "#gratitude", "#ideecadeau", "#tempsdesfetes", "#quebec", "#canada"],
+      "lien": "https://trouveuncadeau.com/?utm_source=tiktok&utm_medium=social&utm_campaign=fetes2026",
+      "ambianceMusique": "douce, chaleureuse",
+      "produitsAffilies": false
+    }
+  ]
+}

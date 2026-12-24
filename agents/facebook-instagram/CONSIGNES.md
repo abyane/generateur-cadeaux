@@ -30,6 +30,16 @@ accompagnée d'un texte promotionnel.
    dollars canadiens avec « $ » après le nombre.
 7. En cas de doute sur une règle, **ne pas publier** et le signaler dans le rapport.
 
+## Séparation stricte avec Baraka Sélection (règle d'Aby, 22 déc. 2026)
+
+Idée Smart (Page Facebook « Idée Smart », Instagram @ideesmart_, portefeuille business
+« Idée Smart ») n'a **aucun lien** avec Baraka Sélection (Page, Instagram @barakaselection,
+portefeuille business Baraka Sélection). Si, à n'importe quel moment, l'agent tombe sur un
+élément de Baraka Sélection (compte connecté, Page proposée, portefeuille, publication,
+association) : **arrêter immédiatement toute opération**, ne rien cliquer ni publier, et
+prévenir Aby par courriel à contact@trouveuncadeau.com (et dans le fil du projet) en
+décrivant ce qui a été vu. Reprendre seulement après sa réponse.
+
 ## Expérience client
 
 - Chaque publication répond à une vraie question (« quoi offrir à… », « pour combien… »).
@@ -85,8 +95,16 @@ au lieu de l'image, publié sur Facebook et Instagram avec son texte promotionne
   éviter ») en restant dans le gabarit `reel.html` ; on peut ajouter des scènes au besoin.
 - Rendu : `node agents/facebook-instagram/rendre_reel.js reel.json reel.mp4 [musique.mp3]`
   puis vérifier quelques images (0,4 s, 5 s, 11 s, 14 s) avant de publier.
-- Publication : `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt`
-- **Musique** (choix d'Aby, 21 déc. 2026 : libre de droits, publication automatique) :
+- Publication : pousser d'abord la vidéo sur la branche `claude/medias-reels`
+  (`medias-reels/AAAA-MM-JJ.mp4`) : Instagram la télécharge depuis
+  `https://raw.githubusercontent.com/abyane/generateur-cadeaux/claude/medias-reels/medias-reels/AAAA-MM-JJ.mp4`.
+  Puis `python agents/facebook-instagram/publier.py --reel reel.mp4 legende.txt <URL>`.
+  Facebook reçoit le fichier directement. (rupload.facebook.com et les adresses fbcdn ne marchent pas.)
+- **Musique** : pistes originales composées par `musique.py` (`python musique.py dossier`,
+  4 styles de 15 s calés sur le Reel : impact à 0 s, refrain à 1,9 s), déjà dans le dossier
+  musique en mp3. On peut ajouter des styles dans `STYLES`. L'API Instagram ne permet pas
+  d'ajouter un son de la bibliothèque Instagram.
+- Choix d'Aby (21 déc. 2026 : libre de droits, publication automatique) :
   piocher dans `/mnt/project-files/facebook-instagram/musique/` une piste différente de
   celle du Reel précédent (voir le journal), de préférence rythmée (pop, électro, phonk).
   Chaque piste doit figurer dans `musique/licences.txt` (titre, source, licence). Jamais
