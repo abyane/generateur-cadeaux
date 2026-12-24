@@ -55,6 +55,27 @@
   #s4 .bio { margin-top: 40px; background: var(--c); border-radius: 999px; padding: 26px 60px;
     font-size: 64px; font-weight: 900; }
   #s4 .gratuit { margin-top: 40px; font-size: 54px; color: var(--a); font-weight: 700; text-align: center; }
+  /* Thèmes haut de gamme (« luxe-nuit », « luxe-bordeaux », « luxe-emeraude ») :
+     serif Playfair, dorures, cartes ivoire à filet doré. */
+  @font-face { font-family: "Playfair"; font-style: normal; font-weight: 400 900; src: url("polices/playfair-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-style: italic; font-weight: 400 900; src: url("polices/playfair-italic.woff2") format("woff2"); }
+  body.luxe-nuit     { --f1:#2d2925; --f2:#070605; --a:#f2dc9b; --c:#b8913c; --o1:#f8e7b0; --o2:#c9a14a; --o3:#7d5f22; }
+  body.luxe-bordeaux { --f1:#74202f; --f2:#22050c; --a:#f7d6c4; --c:#c7896b; --o1:#fbe0cc; --o2:#d39b78; --o3:#8b5540; }
+  body.luxe-emeraude { --f1:#1f5040; --f2:#061a14; --a:#f2dc9b; --c:#b8913c; --o1:#f8e7b0; --o2:#c9a14a; --o3:#7d5f22; }
+  body[class^="luxe"] #rayons { background: repeating-conic-gradient(rgba(240,210,140,.10) 0 4deg, transparent 4deg 16deg); }
+  body[class^="luxe"] #choc, body[class^="luxe"] #s4 .url { font-family: "Playfair", serif; font-weight: 800; letter-spacing: 0;
+    background: linear-gradient(180deg, var(--o1), var(--o2) 60%, var(--o3)); -webkit-background-clip: text; background-clip: text;
+    color: transparent; text-shadow: none; }
+  body[class^="luxe"] #accroche { font-family: "Playfair", serif; font-style: italic; font-weight: 600; }
+  body[class^="luxe"] #s2 h2 { font-family: "Playfair", serif; font-style: italic; font-weight: 600; color: var(--a); }
+  body[class^="luxe"] .idee { background: #fffaf1; border: 3px solid var(--o2); border-radius: 18px;
+    font-family: "Playfair", serif; font-weight: 700; color: #2a2320; }
+  body[class^="luxe"] .idee b { background: none; border: 3px solid var(--o2); color: var(--o3);
+    font-family: "Playfair", serif; font-weight: 700; }
+  body[class^="luxe"] .tel { border-color: #1a1612; box-shadow: 0 0 0 3px var(--o2), 0 30px 80px rgba(0,0,0,.5); }
+  body[class^="luxe"] .tel h3 { font-family: "Playfair", serif; }
+  body[class^="luxe"] .puce.on { background: var(--o2); }
+  body[class^="luxe"] #s4 .bio { background: none; border: 3px solid var(--o2); color: var(--o1); font-weight: 700; }
 </style>
 </head>
 <body class="rouge">
@@ -79,8 +100,13 @@
   document.body.className = d.theme || "rouge";
   const $ = id => document.getElementById(id);
   $("choc").textContent = d.choc || "STOP ✋";
+  // Thèmes luxe : le mot choc est en lettres dorées, les émojis y feraient un pavé : on les retire.
+  if (document.body.className.startsWith("luxe"))
+    $("choc").textContent = $("choc").textContent.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").trim();
   // Mot choc trop long : réduire la police pour tenir dans 960 px (la secousse grossit jusqu'à ~1,15x).
-  for (let fs = 210; fs > 90 && $("choc").scrollWidth > 960 / 1.15; fs -= 6) $("choc").style.fontSize = fs + "px";
+  const ajusterChoc = () => { $("choc").style.fontSize = "";
+    for (let fs = 210; fs > 90 && $("choc").scrollWidth > 960 / 1.15; fs -= 6) $("choc").style.fontSize = fs + "px"; };
+  ajusterChoc(); document.fonts.ready.then(ajusterChoc);
   $("accroche").textContent = d.accroche || "Tu cherches encore un cadeau ?";
   $("pQui").textContent = d.qui || "Maman";
   $("pBudget").textContent = d.budget || "25 à 50 $";
@@ -93,7 +119,9 @@
     $("liste").appendChild(el);
   });
   // Confettis déterministes (même rendu à chaque fois).
-  const couleurs = ["#ffd56b", "#ffffff", "#7fe0b5", "#ff9fb2", "#9fd4ff"];
+  const couleurs = document.body.className.startsWith("luxe")
+    ? ["#f8e7b0", "#d9b45e", "#fffaf1", "#c9a14a", "#e9c98a"]   // paillettes dorées
+    : ["#ffd56b", "#ffffff", "#7fe0b5", "#ff9fb2", "#9fd4ff"];
   const confettis = [];
   for (let i = 0; i < 46; i++) {
     const c = document.createElement("div"); c.className = "confetti";

@@ -18,6 +18,7 @@ async function rendre(contenu, sortie, musique) {
   const page = await navigateur.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(100);
   const duree = await page.evaluate(() => window.DUREE);
   const total = Math.round(duree * IPS);
   for (let i = 0; i < total; i++) {
