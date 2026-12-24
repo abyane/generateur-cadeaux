@@ -30,6 +30,21 @@
   .appel-sous { margin-top: 44px; font-size: 42px; line-height: 1.35; color: rgba(255,255,255,0.9); }
   .mention { position: absolute; bottom: 380px; left: 70px; right: 130px; text-align: center; font-size: 26px; color: rgba(255,255,255,0.6); }
   .cadeau { width: 220px; height: 220px; margin-bottom: 40px; }
+  /* Style chic (thèmes prestige et velours) : fond sombre, or, titres à empattements, paillettes */
+  body.chic .fond { background: radial-gradient(ellipse at 50% 28%, var(--fond-clair) 0%, var(--fond) 62%, #070605 100%); }
+  body.chic .flocon { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  body.chic .marque { font-family: "Liberation Serif", "DejaVu Serif", serif; font-weight: 400; letter-spacing: 0.32em; font-size: 30px; }
+  body.chic .marque::after { content: ""; display: block; width: 120px; height: 2px; margin: 18px auto 0; background: var(--accent); }
+  body.chic .accroche, body.chic .appel-titre, body.chic .nom { font-family: "Liberation Serif", "DejaVu Serif", serif; font-weight: 700; letter-spacing: 0; }
+  body.chic .accroche em, body.chic .appel-titre em { font-style: italic; }
+  body.chic .carte { background: rgba(255,255,255,0.045); color: #f5ecd7; border: 3px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 14px rgba(0,0,0,0.25), 0 0 0 15px rgba(217,180,106,0.35), 0 30px 80px rgba(0,0,0,0.5); }
+  body.chic .numero { width: auto; height: auto; background: none; border-radius: 0; font-family: "Liberation Serif", serif; font-size: 54px; font-weight: 400; color: var(--accent); }
+  body.chic .etiquette { color: var(--accent); opacity: 0.9; letter-spacing: 0.28em; }
+  body.chic .pourquoi { color: #d8ccb2; }
+  body.chic .pastille { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+  body.chic .pastille.claire { background: var(--accent); color: #141210; }
+  body.chic .url { background: linear-gradient(90deg, #b8893b, #f1d593, #b8893b); color: #141210; border-radius: 6px; letter-spacing: 0.04em; }
+  body.chic .sous, body.chic .appel-sous { color: #d8ccb2; }
 </style>
 </head>
 <body>
@@ -46,6 +61,9 @@ const themes = {
   rouge: { fond: "#7d1a24", clair: "#b0303d", accent: "#ffd27a" },
   hiver: { fond: "#123a5e", clair: "#2a6a9c", accent: "#ffe08a" },
   rose: { fond: "#7a1f4a", clair: "#b03a72", accent: "#ffd0dc" },
+  // Thèmes chics (noir et or, velours bordeaux) : demandés par Aby, « plus sophistiqué »
+  prestige: { fond: "#141210", clair: "#2a2622", accent: "#d9b46a", chic: true },
+  velours: { fond: "#2a0a14", clair: "#5a1428", accent: "#e3bf7a", chic: true },
 };
 const cadeauSvg = '<svg class="cadeau" viewBox="0 0 100 100"><rect x="14" y="40" width="72" height="50" rx="6" fill="var(--accent)"/><rect x="8" y="28" width="84" height="16" rx="5" fill="#fff"/><rect x="45" y="28" width="10" height="62" fill="var(--fond)"/><path d="M50 28 C38 10 22 16 30 26 Z M50 28 C62 10 78 16 70 26 Z" fill="#fff"/></svg>';
 let plan = [];
@@ -60,6 +78,7 @@ window.monter = (v) => {
   document.body.style.setProperty("--fond", th.fond);
   document.body.style.setProperty("--fond-clair", th.clair);
   document.body.style.setProperty("--accent", th.accent);
+  document.body.classList.toggle("chic", !!th.chic);
   document.getElementById("mention").textContent = v.mention || "";
   const neige = document.getElementById("neige");
   neige.innerHTML = "";
