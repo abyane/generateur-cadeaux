@@ -38,7 +38,13 @@ function preparer(video) {
     if (!idee) throw new Error(`Idée introuvable dans data/cadeaux.json : ${entree.id}`);
     return { nom: entree.nom || idee.nom, pourquoi: entree.pourquoi, budget: budgets[idee.budget], pour: entree.pour || "" };
   });
-  const etapes = video.etapes || [];
+  // Format « produit vedette » : une étape peut porter l'id du produit (nom et budget tirés du catalogue)
+  const etapes = (video.etapes || []).map((etape) => {
+    if (!etape.id) return etape;
+    const idee = parId.get(etape.id);
+    if (!idee) throw new Error(`Idée introuvable dans data/cadeaux.json : ${etape.id}`);
+    return { ...etape, nom: etape.nom || idee.nom, budget: budgets[idee.budget] };
+  });
   return { ...video, idees, etapes };
 }
 
