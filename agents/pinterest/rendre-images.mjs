@@ -31,6 +31,8 @@ for (const e of epingles) {
   await page.evaluate((x) => dessiner(x), e);
   const trop = await page.evaluate(() => document.getElementById("points").getBoundingClientRect().bottom > document.querySelector(".cta").getBoundingClientRect().top - 50);
   if (trop) console.warn(`ATTENTION : texte trop long sur ${e.id}, raccourcir le titre ou les points.`);
+  const large = await page.evaluate(() => [...document.querySelectorAll("h1, .sous, .carte li")].some((n) => n.scrollWidth > n.clientWidth));
+  if (large) console.warn(`ATTENTION : texte trop long (largeur) sur ${e.id}, raccourcir la ligne.`);
   await page.screenshot({ path: fichier });
   cree++;
   console.log("Image créée :", fichier);

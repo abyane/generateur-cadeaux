@@ -97,7 +97,7 @@
     ],
     "titre": "Idée cadeau Saint-Valentin : un ensemble pour faire des sushis à deux",
     "description": "Envie d’un souper romantique sans réserver au restaurant ? Un ensemble pour préparer des sushis à la maison, c’est un cadeau et une soirée à deux en même temps. Découvre cette idée et 29 autres dans notre guide Saint-Valentin. #saintvalentin #cadeauàdeux #idéecadeau #soiréeromantique Lien affilié Amazon.ca sur le site.",
-    "alt": "Épingle rose : ensemble de préparation de sushi à la maison, idée cadeau de Saint-Valentin à partager à deux."
+    "alt": "Épingle bordeaux et or : ensemble de préparation de sushi à la maison, idée cadeau de Saint-Valentin à partager à deux."
   },
   {
     "id": "2026-12-27-sv-moulin-cafe",
@@ -137,7 +137,7 @@
     ],
     "titre": "Cadeau Saint-Valentin pour elle : des taies d’oreiller en soie",
     "description": "Un petit luxe de tous les jours qu’on ne s’offre jamais soi-même : des taies d’oreiller en soie, douces pour la peau et les cheveux. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeaupourelle #petitluxe #idéecadeau Lien affilié Amazon.ca sur le site.",
-    "alt": "Épingle rose : taies d’oreiller en soie, idée cadeau de Saint-Valentin pour elle."
+    "alt": "Épingle bordeaux et or : taies d’oreiller en soie, idée cadeau de Saint-Valentin pour elle."
   },
   {
     "id": "2026-12-29-sv-masque-sommeil",
@@ -177,7 +177,7 @@
     ],
     "titre": "Idée cadeau Saint-Valentin : un jeu d’enquête à résoudre à deux",
     "description": "Et si votre Saint-Valentin devenait une enquête ? Un jeu d’enquête à résoudre ensemble, c’est un cadeau et une soirée au chaud en même temps. Découvre cette idée et 29 autres dans notre guide. #saintvalentin #soiréejeux #cadeauàdeux #idéecadeau Lien affilié Amazon.ca sur le site.",
-    "alt": "Épingle rose : jeu d’enquête à résoudre ensemble, idée cadeau de Saint-Valentin."
+    "alt": "Épingle bordeaux et or : jeu d’enquête à résoudre ensemble, idée cadeau de Saint-Valentin."
   },
   {
     "id": "2026-12-31-sv-carte-gratter",
@@ -217,7 +217,7 @@
     ],
     "titre": "Idée cadeau Saint-Valentin : un appareil photo instantané",
     "description": "Commence 2027 en gardant chaque moment : un appareil photo instantané pour des souvenirs à coller sur le frigo ou dans un album. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #photoinstantanée #souvenirs #idéecadeau Lien affilié Amazon.ca sur le site.",
-    "alt": "Épingle rose : appareil photo instantané compact, idée cadeau de Saint-Valentin."
+    "alt": "Épingle bordeaux et or : appareil photo instantané compact, idée cadeau de Saint-Valentin."
   },
   {
     "id": "2027-01-02-sv-casque",
@@ -257,7 +257,7 @@
     ],
     "titre": "Cadeau Saint-Valentin pour elle : un diffuseur d’ambiance",
     "description": "Offre-lui un moment de détente à la maison : un diffuseur d’ambiance, avec l’huile essentielle qu’elle aime. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeaupourelle #cocooning #idéecadeau Lien affilié Amazon.ca sur le site.",
-    "alt": "Épingle rose : diffuseur d’ambiance, idée cadeau de Saint-Valentin pour elle."
+    "alt": "Épingle bordeaux et or : diffuseur d’ambiance, idée cadeau de Saint-Valentin pour elle."
   },
   {
     "id": "2027-01-04-sv-chaussettes",
@@ -278,5 +278,145 @@
     "titre": "Cadeau Saint-Valentin à moins de 25 $ : des chaussettes douillettes",
     "description": "En plein février, des chaussettes chaudes, c’est l’attention qui fait toujours sourire. Une des idées à moins de 25 $ de notre guide Saint-Valentin, pour lui comme pour elle. #saintvalentin #moinsde25 #cadeaupascher #idéecadeau Lien affilié Amazon.ca sur le site.",
     "alt": "Épingle rose : ensemble de chaussettes confortables, idée cadeau de Saint-Valentin à moins de 25 $."
+  },
+  {
+    "id": "2027-01-05-sv-tasses-espresso",
+    "date": "2027-01-05",
+    "tableau": "saint-valentin",
+    "theme": "velours",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-cocooning",
+    "illustration": "tasses",
+    "badge": "Idée Saint-Valentin",
+    "titreImage": "Deux tasses pour l’espresso du dimanche",
+    "sousTitre": "Pourquoi c’est un bon cadeau",
+    "points": [
+      "Une pour chacun",
+      "Le 14 février tombe un dimanche",
+      "Un petit rituel à garder toute l’année"
+    ],
+    "titre": "Idée cadeau Saint-Valentin : deux tasses à espresso à double paroi",
+    "description": "En 2027, la Saint-Valentin tombe un dimanche : le matin parfait pour étirer le café à deux. Ces deux tasses à espresso à double paroi, une pour chacun, transforment un geste quotidien en petit rituel. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #espresso #cadeaucouple #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle bordeaux et or : dessin de deux tasses à espresso fumantes, idée cadeau de Saint-Valentin à partager."
+  },
+  {
+    "id": "2027-01-06-sv-boite-bijoux",
+    "date": "2027-01-06",
+    "tableau": "elle",
+    "theme": "poudre",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-elle",
+    "illustration": "bijoux",
+    "badge": "Idée Saint-Valentin",
+    "titreImage": "Une boîte à bijoux pour ses trésors",
+    "sousTitre": "Pourquoi c’est un bon cadeau",
+    "points": [
+      "Chaque bijou trouve sa place",
+      "Un mot doux à glisser dans un tiroir",
+      "Un cadeau qu’elle ouvrira souvent"
+    ],
+    "titre": "Cadeau Saint-Valentin pour elle : une boîte à bijoux avec compartiments",
+    "description": "Pour celle qui aime ses bijoux et les cherche souvent : une boîte à compartiments pour tout garder au même endroit. Notre conseil : cache ton mot de Saint-Valentin dans un des tiroirs. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeaupourelle #boîteàbijoux #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle rose poudré et or : dessin d’une boîte à bijoux à tiroirs avec miroir, idée cadeau de Saint-Valentin pour elle."
+  },
+  {
+    "id": "2027-01-07-sv-marque-page",
+    "date": "2027-01-07",
+    "tableau": "moins-25",
+    "theme": "velours",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-moins-25",
+    "illustration": "livre",
+    "badge": "Moins de 25 $",
+    "titreImage": "Un marque-page perlé pour l’âme lectrice",
+    "sousTitre": "L’élégance d’une petite attention",
+    "points": [
+      "Pour qui a toujours un livre en cours",
+      "À glisser dans un roman que tu aimes",
+      "Une pensée à chaque chapitre"
+    ],
+    "titre": "Cadeau Saint-Valentin à moins de 25 $ : un marque-page pour qui aime lire",
+    "description": "Il y a toujours un livre sur sa table de chevet? Offre un joli marque-page perlé, glissé dans un roman que tu as aimé, avec un mot écrit à la main. Petite attention, grande délicatesse. Une des idées à moins de 25 $ de notre guide Saint-Valentin. #saintvalentin #moinsde25 #lecture #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle bordeaux et or : dessin d’un livre ouvert avec un marque-page perlé, idée cadeau de Saint-Valentin à moins de 25 $."
+  },
+  {
+    "id": "2027-01-08-sv-rouleau-massage",
+    "date": "2027-01-08",
+    "tableau": "lui",
+    "theme": "poudre",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-lui",
+    "illustration": "rouleau",
+    "badge": "Idée Saint-Valentin",
+    "titreImage": "Un rouleau de massage pour ton sportif",
+    "sousTitre": "Pourquoi c’est un bon cadeau",
+    "points": [
+      "Après le gym, la course ou le ski",
+      "Une pause détente bien méritée",
+      "À utiliser au salon, quand il veut"
+    ],
+    "titre": "Cadeau Saint-Valentin pour lui : un rouleau de massage pour l’après-sport",
+    "description": "Il court, il skie, il s’entraîne? Un rouleau de massage l’accompagne dans sa pause d’après-sport, à la maison, à son rythme. Un cadeau pratique qui montre que tu connais ses passions. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeaupourlui #sport #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle rose poudré et or : dessin d’un rouleau de massage en mousse, idée cadeau de Saint-Valentin pour lui."
+  },
+  {
+    "id": "2027-01-09-sv-chocolat-chaud",
+    "date": "2027-01-09",
+    "tableau": "saint-valentin",
+    "theme": "velours",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-cocooning",
+    "illustration": "chocolat",
+    "badge": "Idée Saint-Valentin",
+    "titreImage": "De quoi fouetter un chocolat chaud onctueux",
+    "sousTitre": "Pourquoi c’est un bon cadeau",
+    "points": [
+      "Après une marche dans la neige",
+      "Une douceur à préparer pour l’autre",
+      "Pour un week-end cocooning"
+    ],
+    "titre": "Idée cadeau Saint-Valentin : un mélangeur à chocolat chaud pour l’hiver à deux",
+    "description": "Une marche dans la neige, puis un chocolat chaud onctueux sous la couverture : voilà un beau 14 février. Ce mélangeur avec fouet est un cadeau gourmand qui servira tout l’hiver. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #chocolatchaud #cocooning #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle bordeaux et or : dessin d’une tasse de chocolat chaud fumant et d’un fouet, idée cadeau de Saint-Valentin cocooning."
+  },
+  {
+    "id": "2027-01-10-sv-pantoufles-laine",
+    "date": "2027-01-10",
+    "tableau": "elle",
+    "theme": "poudre",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-elle",
+    "illustration": "pantoufles",
+    "badge": "Idée Saint-Valentin",
+    "titreImage": "Des pantoufles en laine feutrée",
+    "sousTitre": "Pourquoi c’est un bon cadeau",
+    "points": [
+      "De la chaleur au cœur de février",
+      "Le confort dès le saut du lit",
+      "Un clin d’œil à ses soirées cocooning"
+    ],
+    "titre": "Cadeau Saint-Valentin pour elle : des pantoufles en laine feutrée",
+    "description": "Février, c’est long quand on a froid aux pieds. Des pantoufles en laine feutrée apportent de la chaleur du matin au soir. Vérifie bien sa pointure avant de commander. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeaupourelle #cocooning #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle rose poudré et or : dessin d’une paire de pantoufles en laine feutrée, idée cadeau de Saint-Valentin pour elle."
+  },
+  {
+    "id": "2027-01-11-sv-cadre-photo",
+    "date": "2027-01-11",
+    "tableau": "saint-valentin",
+    "theme": "velours",
+    "campagne": "saintvalentin2027",
+    "lien": "https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html#sv-amis-famille",
+    "illustration": "cadre",
+    "badge": "Idée Saint-Valentin",
+    "titreImage": "Un cadre photo avec votre plus beau souvenir",
+    "sousTitre": "Pourquoi c’est un bon cadeau",
+    "points": [
+      "Pour une amie, un parent, un amour",
+      "Ta photo en fait un cadeau unique",
+      "Il reste sur le bureau des années"
+    ],
+    "titre": "Idée cadeau Saint-Valentin : un cadre photo pour une amie, un parent ou ton amour",
+    "description": "La Saint-Valentin, c’est aussi pour les amies et la famille. Choisis une photo de vous deux, glisse-la dans un cadre à poser, ajoute un mot au dos : simple, personnel et durable. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeauamie #cadrephoto #idéecadeau Lien affilié Amazon.ca sur le site.",
+    "alt": "Épingle bordeaux et or : dessin d’un cadre photo avec deux personnes et un cœur, idée cadeau de Saint-Valentin pour une amie, un parent ou son amour."
   }
 ]

@@ -6,6 +6,16 @@
     <atom:link href="https://trouveuncadeau.com/flux/pinterest-conseils.xml" rel="self" type="application/rss+xml"/>
     <description>Conseils et idées cadeaux : idées cadeaux pour le Canada, par trouveuncadeau.com</description>
     <language>fr-CA</language>
-
+    <item>
+      <title>Petites attentions pour dire merci : idées et conseils</title>
+      <link>https://trouveuncadeau.com/pages/guide-petites-attentions-remerciement.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=evergreen&amp;utm_content=2026-12-25-merci</link>
+      <guid isPermaLink="false">2026-12-25-merci</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Remercier l’hôte du réveillon, une voisine ou une enseignante avec une attention sincère et bien choisie. Conseils et idées concrètes, plus un générateur d’idées cadeaux gratuit. #cadeauremerciement #petiteattention #idéecadeau #merci</description>
+      <enclosure url="https://trouveuncadeau.com/assets/pinterest/agent/2026-12-25-merci.png" type="image/png" length="0"/>
+      <media:content url="https://trouveuncadeau.com/assets/pinterest/agent/2026-12-25-merci.png" medium="image" type="image/png" width="1000" height="1500">
+        <media:description>Épingle crème : idées de petites attentions pour dire merci à l’hôte, une voisine ou une enseignante.</media:description>
+      </media:content>
+    </item>
   </channel>
 </rss>
