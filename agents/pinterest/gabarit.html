@@ -6,6 +6,7 @@
 <!--
   Gabarit 1000 x 1500 utilisé par rendre-images.mjs.
   Le script injecte window.EPINGLE (une entrée de epingles.json) puis appelle dessiner().
+  Champ facultatif « illustration » : clé de l’objet illustrations (velours et poudre seulement), avec 3 points courts.
   Thèmes : noel, creme, valentin, prestige, velours et poudre (haut de gamme, police Playfair Display).
 -->
 <style>
@@ -84,12 +85,25 @@
   .t-poudre .carte li::before { content: "♥"; font-size: 26px; }
   .t-poudre .cta { background: #5a1024; color: #f8e9c8; border-radius: 4px; }
   .t-poudre .cta b { font-family: "Playfair", serif; font-weight: 700; letter-spacing: .5px; }
+
+  /* Version illustrée (champ « illustration ») : dessin au trait maison du produit, sans cadre autour des raisons */
+  .illustration { display: none; }
+  .illustree { padding-top: 92px; }
+  .illustree .illustration { display: block; position: relative; width: 480px; height: 400px; margin-top: 26px; flex: none; }
+  .illustree h1 { margin-top: 20px; font-size: 84px; }
+  .t-velours.illustree h1 { font-size: 78px; }
+  .illustree .sous { margin-top: 24px; }
+  .illustree .carte { margin-top: 22px; width: auto; max-width: 780px; padding: 0; background: none; border: 0; box-shadow: none; }
+  .illustree .carte li { padding: 17px 24px; font-size: 38px; white-space: nowrap; }
+  .t-velours { --trait-dessin: #f0d597; --plein: #6b1830; --clair: #3a0a1a; --halo: rgba(226,194,125,.10); }
+  .t-poudre { --trait-dessin: #7a1e35; --plein: #e9bfb9; --clair: #fffaf6; --halo: rgba(255,255,255,.62); }
 </style>
 </head>
 <body>
 <div class="epingle" id="epingle">
   <svg class="deco" id="deco" viewBox="0 0 1000 1500" aria-hidden="true"></svg>
   <div class="badge" id="badge"></div>
+  <svg class="illustration" id="illustration" viewBox="0 0 480 400" aria-hidden="true"></svg>
   <h1 id="titre"></h1>
   <p class="sous" id="sous"></p>
   <ul class="carte" id="points"></ul>
@@ -139,10 +153,15 @@
       svg += '<path transform="translate(500 1440)" d="M0 -6 C -18 -24 -40 -6 -20 10 L0 26 L20 10 C40 -6 18 -24 0 -6 Z" fill="none" stroke="#e2c27d" stroke-width="2"/>';
       return svg;
     },
-    poudre(r) {
+    poudre(r, e) {
       let svg = '<rect x="34" y="34" width="932" height="1432" fill="none" stroke="#c9a45c" stroke-width="2" opacity=".8"/><rect x="48" y="48" width="904" height="1404" fill="none" stroke="#c9a45c" stroke-width="1" opacity=".45"/>';
       const coeur = (x, y, t, o) => `<path transform="translate(${x} ${y}) scale(${t})" d="M0 30 C -40 0 -30 -35 0 -15 C 30 -35 40 0 0 30 Z" fill="none" stroke="#c9a45c" stroke-width="${1.5 / t}" opacity="${o}"/>`;
-      for (let i = 0; i < 7; i++) svg += coeur(r() < 0.5 ? 70 + r() * 60 : 870 + r() * 60, 100 + r() * 1100, 0.5 + r() * 0.8, 0.35 + r() * 0.3);
+      if (e.illustration) {
+        // Version illustrée : cœurs répartis autour du médaillon et sous le texte, jamais derrière les mots.
+        for (const [x, y] of [[120, 230], [165, 420], [880, 270], [840, 470], [105, 1170], [895, 1150]]) svg += coeur(x + r() * 24 - 12, y + r() * 40 - 20, 0.5 + r() * 0.7, 0.4 + r() * 0.3);
+      } else {
+        for (let i = 0; i < 7; i++) svg += coeur(r() < 0.5 ? 70 + r() * 60 : 870 + r() * 60, 100 + r() * 1100, 0.5 + r() * 0.8, 0.35 + r() * 0.3);
+      }
       svg += '<path transform="translate(500 1440)" d="M0 -6 C -18 -24 -40 -6 -20 10 L0 26 L20 10 C40 -6 18 -24 0 -6 Z" fill="#c9a45c"/>';
       return svg;
     },
@@ -153,16 +172,72 @@
     },
   };
 
+  // Dessins au trait faits maison (480 x 400), un par produit. Classes : p = aplat, c = clair, f = trait fin.
+  const vapeur = (x, y) => `<path class="f" d="M${x} ${y} c-14 -18 14 -30 0 -50 c-10 -16 8 -26 2 -38"/>`;
+  const coeurDessin = (x, y, t, c = "p") => `<path class="${c}" transform="translate(${x} ${y}) scale(${t})" vector-effect="non-scaling-stroke" d="M0 30 C-46 -2 -30 -36 0 -14 C30 -36 46 -2 0 30Z"/>`;
+  const tasse = (x) => `<g transform="translate(${x} 0)">
+      <path class="c" d="M0 180 H124 C124 240 108 290 88 298 H36 C16 290 0 240 0 180Z"/>
+      <path class="p" d="M14 208 H110 C107 246 96 276 82 282 H42 C28 276 17 246 14 208Z"/>
+      <path class="f" d="M14 208 C40 216 84 200 110 208"/></g>`;
+  const illustrations = {
+    tasses: () => vapeur(156, 160) + vapeur(180, 154) + vapeur(302, 160) + vapeur(326, 154) + tasse(104) + tasse(252) +
+      '<path d="M84 308 H396"/><path class="f" d="M120 320 H360"/>',
+    bijoux: () => `<path class="p" d="M148 166 L128 66 H352 L332 166Z"/><path class="c" d="M164 152 L148 82 H332 L316 152Z"/><path class="f" d="M196 138 L236 96 M220 140 L262 96"/>
+      <path class="c" d="M106 166 H374 V318 H106Z"/><path d="M94 166 H386 M94 318 H386 V332 H94Z"/>
+      <path class="f" d="M122 182 H358 V240 H122Z M122 250 H358 V304 H122Z"/>
+      <circle class="p" cx="240" cy="277" r="8"/>
+      <path class="f" d="M178 166 C182 236 298 236 302 166" stroke-dasharray="1 9" style="stroke-width:7;opacity:1"/>${coeurDessin(240, 232, 0.55)}`,
+    livre: () => `<path class="p" d="M66 142 L240 166 L414 142 V310 L240 334 L66 310Z"/>
+      <path class="c" d="M240 160 C200 124 130 118 82 130 V294 C130 282 200 288 240 322Z"/>
+      <path class="c" d="M240 160 C280 124 350 118 398 130 V294 C350 282 280 288 240 322Z"/>
+      <path class="f" d="M108 164 C144 158 182 164 212 180 M108 192 C144 186 182 192 212 208 M108 220 C144 214 182 220 212 236 M108 248 C144 242 182 248 212 264"/>
+      <path class="f" d="M268 180 C298 164 336 158 372 164 M268 208 C298 192 336 186 372 192"/>
+      <path class="p" d="M300 128 L334 124 V262 L317 246 L300 264Z"/>
+      <path class="f" d="M317 126 C317 96 340 98 342 74"/><circle class="p" cx="319" cy="108" r="6"/><circle class="p" cx="333" cy="93" r="6"/>${coeurDessin(343, 62, 0.42)}`,
+    rouleau: () => `<g transform="rotate(-14 240 210)"><path class="c" d="M128 138 H350 C378 138 396 170 396 210 C396 250 378 282 350 282 H128Z"/>
+      <path class="f" d="M184 138 C200 160 208 184 208 210 C208 236 200 260 184 282 M232 138 C248 160 256 184 256 210 C256 236 248 260 232 282 M280 138 C296 160 304 184 304 210 C304 236 296 260 280 282 M326 138 C342 160 350 184 350 210 C350 236 342 260 326 282"/>
+      <path class="f" d="M171 170 H372 M178 210 H396 M171 250 H372"/>
+      <ellipse class="c" cx="128" cy="210" rx="46" ry="72"/><ellipse class="p" cx="128" cy="210" rx="31" ry="52"/></g>
+      <path d="M92 326 H396"/><path class="f" d="M130 338 H350"/>`,
+    chocolat: () => '<g transform="translate(-22 0)">' + vapeur(196, 118) + vapeur(226, 110) + `
+      <path d="M292 180 C356 172 360 268 284 268"/><path d="M294 198 C334 194 336 250 288 250"/>
+      <path class="c" d="M126 150 H296 V270 C296 300 278 318 250 318 H172 C144 318 126 300 126 270Z"/>
+      <ellipse class="p" cx="211" cy="150" rx="85" ry="20"/>
+      <rect class="c" x="168" y="130" width="30" height="22" rx="7" transform="rotate(-10 183 141)"/><rect class="c" x="214" y="134" width="30" height="22" rx="7" transform="rotate(12 229 145)"/>
+      ${coeurDessin(211, 232, 1)}
+      <g transform="rotate(16 392 210)"><path class="p" d="M385 84 H399 V196 H385Z"/><path class="c" d="M392 196 C352 236 360 312 392 312 C424 312 432 236 392 196Z"/><path class="f" d="M392 196 C374 240 376 312 392 312 C408 312 410 240 392 196 M392 196 V312"/></g>
+      <path d="M112 330 H414"/></g>`,
+    pantoufles: () => {
+      const p = `<path class="c" d="M0 62 C-4 26 24 4 58 14 C88 24 110 56 154 60 C196 64 214 84 212 108 H12 C2 98 0 80 0 62Z"/>
+        <path class="p" d="M92 40 C112 54 130 58 154 60 C196 64 214 84 212 108 H104 C92 86 86 62 92 40Z"/>
+        <path class="c" d="M-2 108 H216 C218 124 208 128 196 128 H14 C2 128 -4 120 -2 108Z"/>
+        <path class="f" d="M12 50 C18 30 40 24 60 30 C72 34 80 42 86 52" stroke-dasharray="7 8"/>${coeurDessin(158, 84, 0.42, "c")}`;
+      return `<g transform="translate(176 120)">${p}</g><g transform="translate(92 192)">${p}</g><path class="f" d="M84 332 H396"/>`;
+    },
+    cadre: () => `<path d="M322 262 L380 326 H318"/>
+      <path class="p" d="M132 72 H338 V326 H132Z"/><path class="c" d="M154 94 H316 V304 H154Z"/><path class="f" d="M172 112 H298 V286 H172Z"/>
+      <circle class="p" cx="212" cy="184" r="19"/><circle class="p" cx="258" cy="184" r="19"/>
+      <path class="p" d="M176 284 C176 236 190 212 212 212 C224 212 232 220 235 230 C238 220 246 212 258 212 C280 212 294 236 294 284Z"/><path class="f" d="M235 230 V284"/>
+      ${coeurDessin(235, 142, 0.5)}<path d="M96 326 H396"/>`,
+  };
+  const cadreDessin = `<circle cx="240" cy="200" r="192" fill="var(--halo)"/>
+    <circle cx="240" cy="200" r="192" fill="none" stroke="#c9a45c" stroke-width="2"/><circle cx="240" cy="200" r="182" fill="none" stroke="#c9a45c" stroke-width="1" opacity=".5"/>`;
+  const styleDessin = `<style>#illustration g.dessin *{stroke:var(--trait-dessin);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    #illustration g.dessin .p{fill:var(--plein)}#illustration g.dessin .c{fill:var(--clair)}#illustration g.dessin .f{stroke-width:2;opacity:.85}</style>`;
+
   function dessiner(e) {
-    document.getElementById("epingle").className = "epingle t-" + e.theme;
+    document.getElementById("epingle").className = "epingle t-" + e.theme + (e.illustration ? " illustree" : "");
+    if (e.illustration && !illustrations[e.illustration]) throw new Error(`${e.id} : illustration inconnue « ${e.illustration} »`);
+    document.getElementById("illustration").innerHTML = e.illustration
+      ? styleDessin + cadreDessin + `<g class="dessin" transform="translate(24 20) scale(.9)">${illustrations[e.illustration]()}</g>` : "";
     document.getElementById("badge").textContent = e.badge;
     // Typographie française : espace insécable avant ? ! : ; et après les guillemets.
-    const fr = (t) => t.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+    const fr = (t) => t.replace(/ ([?!:;»$])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
     document.getElementById("titre").textContent = fr(e.titreImage);
     document.getElementById("sous").textContent = fr(e.sousTitre);
     const ul = document.getElementById("points");
     ul.replaceChildren(...e.points.map((p) => Object.assign(document.createElement("li"), { textContent: fr(p) })));
-    document.getElementById("deco").innerHTML = (decors[e.theme] || decors.creme)(hasard(e.id));
+    document.getElementById("deco").innerHTML = (decors[e.theme] || decors.creme)(hasard(e.id), e);
     // Réduit le titre s’il est trop long pour garder la carte et le bouton visibles.
     const h1 = document.getElementById("titre");
     const limite = document.querySelector(".cta").getBoundingClientRect().top - 50;
