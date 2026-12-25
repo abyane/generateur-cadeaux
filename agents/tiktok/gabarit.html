@@ -105,8 +105,10 @@ window.monter = (v) => {
   };
   ajouter(`${cadeauSvg}<div class="accroche">${accent(v.accroche)}</div>${v.sousAccroche ? `<div class="sous">${accent(v.sousAccroche)}</div>` : ""}`, 3.2);
   const items = v.idees.length ? v.idees : v.etapes;
+  let rang = 0;
   items.forEach((it, i) => {
-    const etiquette = v.idees.length ? `Idée ${i + 1} sur ${items.length}` : `${v.etiquette || "Étape"} ${i + 1}`;
+    if (!it.etiquette) rang += 1;
+    const etiquette = it.etiquette ? echapper(it.etiquette) : v.idees.length ? `Idée ${i + 1} sur ${items.length}` : `${v.etiquette || "Étape"} ${rang}`;
     const pastilles = [it.budget ? `<span class="pastille">${echapper(it.budget)}</span>` : "", it.pour ? `<span class="pastille claire">${echapper(it.pour)}</span>` : ""].join("");
     ajouter(`<div class="carte"><div class="numero">${i + 1}</div><div class="etiquette">${etiquette}</div><div class="nom">${echapper(it.nom)}</div>${it.pourquoi ? `<div class="pourquoi">${echapper(it.pourquoi)}</div>` : ""}${pastilles ? `<div class="pastilles">${pastilles}</div>` : ""}</div>`, v.dureeCarte || 3.2);
   });
