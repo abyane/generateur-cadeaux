@@ -110,10 +110,17 @@ function preparer(video) {
     if (!idee) throw new Error(`Idée introuvable dans data/cadeaux.json : ${entree.id}`);
     return { nom: entree.nom || idee.nom, pourquoi: entree.pourquoi, budget: budgets[idee.budget], pour: entree.pour || "" };
   });
+  // Format « produit vedette » : une étape peut porter l'id du produit (nom et budget tirés du catalogue).
+  const etapes = (video.etapes || []).map((etape) => {
+    if (!etape.id) return etape;
+    const idee = parId.get(etape.id);
+    if (!idee) throw new Error(`Idée introuvable dans data/cadeaux.json : ${etape.id}`);
+    return { ...etape, nom: etape.nom || idee.nom, budget: budgets[idee.budget] };
+  });
   // À l'écran, l'adresse du site est déjà en gros : on retire « lien en bio ».
   const sous = (video.appel?.sous || "").replace(/\s*·?\s*lien en bio\s*/i, "").trim();
   const appel = video.appel ? { ...video.appel, sous } : video.appel;
-  return { ...video, idees, etapes: video.etapes || [], appel };
+  return { ...video, idees, etapes, appel };
 }
 
 function musiques() {
