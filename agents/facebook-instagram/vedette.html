@@ -116,7 +116,7 @@
   const or2 = style.getPropertyValue("--or2").trim(), or1 = style.getPropertyValue("--or1").trim();
   const el = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
   const etoile = (x, y, r, o) => el("path", { d: `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`, fill: or1, opacity: o });
-  [[120, 250, 14, .9], [960, 330, 18, .9], [150, 900, 10, .7], [935, 960, 13, .8], [210, 1180, 8, .6], [880, 1190, 9, .6], [540, 96, 9, .7]]
+  [[120, 250, 14, .9], [960, 330, 18, .9], [150, 900, 10, .7], [935, 960, 13, .8], [210, 1180, 8, .6], [880, 1190, 9, .6]].concat(d.motif === "ruban" || !d.motif ? [] : [[540, 96, 9, .7]])
     .forEach(a => etoile(...a));
   const coeur = (x, y, s, o, rot) => el("path", { d: "M0 6C0 -2 -10 -6 -14 0C-18 6 -10 14 0 22C10 14 18 6 14 0C10 -6 0 -2 0 6Z",
     transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})`, fill: "none", stroke: or2, "stroke-width": 1.6 / s, opacity: o });
@@ -127,8 +127,9 @@
   } else if (d.motif === "boules") {
     boule(170, 50, 22, .8); boule(260, 20, 14, .6); boule(830, 26, 15, .6); boule(915, 56, 24, .8);
   } else {
-    // Ruban : nœud stylisé en haut au centre de la signature
-    el("path", { d: "M540 1230c-40-30-90-34-96-8s46 30 96 8c50 22 102 18 96-8s-56-22-96 8z", fill: "none", stroke: or2, "stroke-width": 2, opacity: .8 });
+    // Ruban : nœud stylisé en haut, au centre (loin de la signature)
+    el("path", { d: "M540 92c-40-30-90-34-96-8s46 30 96 8c50 22 102 18 96-8s-56-22-96 8z", fill: "none", stroke: or2, "stroke-width": 2, opacity: .8 });
+    el("circle", { cx: 540, cy: 92, r: 6, fill: or2, opacity: .9 });
   }
 </script>
 </body>
