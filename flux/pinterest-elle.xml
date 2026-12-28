@@ -6,6 +6,16 @@
     <atom:link href="https://trouveuncadeau.com/flux/pinterest-elle.xml" rel="self" type="application/rss+xml"/>
     <description>Cadeaux pour elle : idées cadeaux pour le Canada, par trouveuncadeau.com</description>
     <language>fr-CA</language>
-
+    <item>
+      <title>Cadeau Saint-Valentin pour elle : des taies d’oreiller en soie</title>
+      <link>https://trouveuncadeau.com/occasions/cadeau-saint-valentin.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=saintvalentin2027&amp;utm_content=2026-12-28-sv-taies-soie#sv-elle</link>
+      <guid isPermaLink="false">2026-12-28-sv-taies-soie</guid>
+      <pubDate>Mon, 28 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Un petit luxe de tous les jours qu’on ne s’offre jamais soi-même : des taies d’oreiller en soie, douces pour la peau et les cheveux. Une idée parmi 30 dans notre guide Saint-Valentin. #saintvalentin #cadeaupourelle #petitluxe #idéecadeau Lien affilié Amazon.ca sur le site.</description>
+      <enclosure url="https://trouveuncadeau.com/assets/pinterest/agent/2026-12-28-sv-taies-soie.png" type="image/png" length="0"/>
+      <media:content url="https://trouveuncadeau.com/assets/pinterest/agent/2026-12-28-sv-taies-soie.png" medium="image" type="image/png" width="1000" height="1500">
+        <media:description>Épingle bordeaux et or : taies d’oreiller en soie, idée cadeau de Saint-Valentin pour elle.</media:description>
+      </media:content>
+    </item>
   </channel>
 </rss>
