@@ -103,6 +103,10 @@
   window.pret = document.fonts.ready.then(() => {
     const h1 = $("titre");
     for (let fs = 104; fs > 60 && h1.offsetHeight > fs * 1.02 * 2 + 4; fs -= 4) h1.style.fontSize = fs + "px";
+    // Chaque raison tient sur une ligne : police réduite au besoin (jusqu'à 30 px).
+    document.querySelectorAll(".pourquoi li").forEach(li => {
+      for (let fs = 38; fs > 30 && li.offsetHeight > fs * 1.25 + 30; fs -= 2) li.style.fontSize = fs + "px";
+    });
     const limite = document.querySelector(".signature").getBoundingClientRect().top - 30;
     const mot = $("mot");
     if (mot.getBoundingClientRect().bottom > limite) mot.remove();
