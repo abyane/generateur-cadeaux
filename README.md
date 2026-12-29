@@ -120,8 +120,8 @@ et valide les liens et le catalogue.
 
 ## Agent Amazon affilié
 
-Le fichier `.github/workflows/agent-amazon.yml` lance chaque jour à 6 h (heure de
-Montréal) l’agent `outils/agent-amazon/verifier-liens.mjs`. Il vérifie tous les
+Le fichier `.github/workflows/agent-amazon.yml` lance le 1er de chaque mois à 6 h
+(heure de Montréal) l’agent `outils/agent-amazon/verifier-liens.mjs`. Il vérifie tous les
 liens Amazon du catalogue et des pages :
 
 - le lien répond et mène à une fiche Amazon.ca encore disponible ;
@@ -140,14 +140,15 @@ Ce qu’il fait de ses constats :
   identifiant. Quand tu remplaces le lien, l’alerte disparaît d’elle-même.
   Si le nouveau produit d’un lien court te convient, retire sa ligne de
   `data/liens-amazon-reference.json`.
-- **Rapport** : le ticket « Vigie des liens Amazon » est mis à jour chaque jour.
-  Le vendredi, le rapport y est ajouté en commentaire et envoyé par courriel.
+- **Rapport** : à chaque vérification mensuelle, le ticket « Vigie des liens
+  Amazon » est mis à jour, le rapport y est ajouté en commentaire et envoyé par
+  courriel.
 
 ### Mise en route (une seule fois)
 
 1. Dans *Settings → Actions → General*, coche « Allow GitHub Actions to create and
    approve pull requests ».
-2. Pour le courriel du vendredi, ajoute dans *Settings → Secrets and variables →
+2. Pour le courriel mensuel, ajoute dans *Settings → Secrets and variables →
    Actions* les secrets `SMTP_SERVEUR`, `SMTP_PORT` (465 ou 587),
    `SMTP_UTILISATEUR` et `SMTP_MOT_DE_PASSE` d’une boîte d’envoi (par exemple un
    mot de passe d’application Gmail). Le destinataire par défaut est
@@ -160,4 +161,4 @@ Pour l’exécuter sur ton ordinateur : `node outils/agent-amazon/verifier-liens
 `node --test tests/agent-amazon.test.mjs`.
 
 Amazon présente parfois une page anti-robot aux serveurs de GitHub : ces liens
-sont notés « non vérifiés » et repris le lendemain, jamais modifiés.
+sont notés « non vérifiés » et repris à la vérification suivante, jamais modifiés.
