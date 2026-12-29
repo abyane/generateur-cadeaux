@@ -88,6 +88,16 @@ Les Reels du mardi et du samedi gardent le format 4 idées.
    `node agents/facebook-instagram/rendre_visuel.js contenu.json visuel.png`
 5. Regarder l'image rendue : texte lisible, rien de coupé, orthographe correcte.
 6. Publier : `python agents/facebook-instagram/publier.py visuel.png legende.txt`
+6 bis. **Story Instagram de chaque publication (Aby, 29 déc. 2026)** : chaque produit
+   publié (image du jour, Reel ou publicité produit) est aussi mis en story sur @ideesmart_,
+   qui renvoie au **site** (trouveuncadeau.com, lien en bio). L'API ne permet pas
+   l'autocollant lien cliquable : ne pas le promettre. Image :
+   `node agents/facebook-instagram/rendre_story.js visuel.png story.png <theme>`, la pousser
+   sur la branche `claude/medias-reels` (`medias-reels/AAAA-MM-JJ-story.png`), puis
+   `python agents/facebook-instagram/publier.py --story story.png <URL raw>`. Les jours de
+   Reel : `--story reel.mp4 <URL du Reel>`. Les stories ne sont **jamais supprimées** : elles
+   restent dans l'archive d'Instagram pour être ressorties plus tard (après le tour des
+   300 produits). Noter l'id de la story au journal.
 7. Ajouter une ligne au journal : date, thème, page liée, liens des deux publications,
    et copier l'image dans `/mnt/project-files/facebook-instagram/AAAA-MM-JJ.png`.
 8. Si une publication échoue : ne pas réessayer plus de 2 fois, noter l'erreur au journal.

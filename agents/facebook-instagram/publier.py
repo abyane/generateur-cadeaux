@@ -3,6 +3,7 @@
 Usage :
   python publier.py image.png legende.txt            # publication image (Page + Instagram)
   python publier.py --reel video.mp4 legende.txt URL # Reel (Page + Instagram ; URL = copie publique de la vidéo)
+  python publier.py --story fichier URL               # story Instagram (image .png/.jpg ou vidéo .mp4 ; URL publique)
   python publier.py --essai                          # vérifie l'accès, ne publie rien
 
 Configuration (variables d'environnement) :
@@ -124,11 +125,34 @@ def reel_instagram(url_publique: str, legende: str) -> dict:
     return {"media_id": media["id"], "lien": lien}
 
 
+def story_instagram(url_publique: str, video: bool) -> dict:
+    """Story Instagram (API : media_type STORIES). L'API ne permet pas l'autocollant lien :
+    la story renvoie au site écrit à l'image (« trouveuncadeau.com · lien en bio »).
+    Elle reste ensuite dans l'archive des stories du compte (réglage « Enregistrer dans l'archive »)."""
+    compte_instagram()
+    donnees = {"media_type": "STORIES", ("video_url" if video else "image_url"): url_publique}
+    conteneur = appel("POST", f"{IG_ID}/media", data=donnees)
+    for _ in range(60):
+        etat = appel("GET", conteneur["id"], params={"fields": "status_code,status"})
+        if etat.get("status_code") == "FINISHED":
+            break
+        if etat.get("status_code") == "ERROR":
+            raise SystemExit(f"Instagram a refusé la story : {etat}")
+        time.sleep(4)
+    media = appel("POST", f"{IG_ID}/media_publish", data={"creation_id": conteneur["id"]})
+    return {"media_id": media["id"]}
+
+
 def main() -> None:
     if not PAGE_ID:
         raise SystemExit("META_PAGE_ID manquant.")
     if "--essai" in sys.argv:
         print(json.dumps(essai(), ensure_ascii=False, indent=2))
+        return
+    if sys.argv[1] == "--story":
+        fichier, url_publique = sys.argv[2], sys.argv[3]
+        print(json.dumps({"instagram_story": story_instagram(url_publique, fichier.lower().endswith(".mp4"))},
+                         ensure_ascii=False, indent=2))
         return
     if sys.argv[1] == "--reel":
         video, fichier_legende, url_publique = sys.argv[2], sys.argv[3], sys.argv[4]

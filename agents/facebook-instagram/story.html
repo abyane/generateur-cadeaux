@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Story Instagram 1080x1920 : la publication du jour (visuel 1080x1350) + renvoi vers le site.
+     Paramètres dans le fragment d'URL (JSON) : {"image": "visuel.png", "theme": "nuit|bordeaux|emeraude|ivoire",
+     "haut": "Le cadeau du jour", "appel": "Trouve-le sur", "site": "trouveuncadeau.com", "bio": "Lien en bio"}
+     Textes gardés entre y=215 et y=1660 (zones masquées par l'interface d'Instagram). -->
+<html lang="fr-CA"><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: "Playfair"; font-style: normal; font-weight: 400 900; src: url("polices/playfair-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-style: italic; font-weight: 400 900; src: url("polices/playfair-italic.woff2") format("woff2"); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body { font-family: "Playfair", Georgia, serif; color: var(--texte);
+    background: radial-gradient(ellipse at 50% 40%, var(--fond1), var(--fond2) 80%); position: relative; }
+  body.nuit     { --fond1:#2b2724; --fond2:#0b0a09; --texte:#f6efe2; --doux:#cfc4b0; --or1:#f6e3a8; --or2:#c9a14a; --or3:#8a6a26; }
+  body.bordeaux { --fond1:#6b1a2b; --fond2:#2a0710; --texte:#fbeef0; --doux:#e7c3ca; --or1:#f9dcc4; --or2:#d9a07e; --or3:#9a5e45; }
+  body.emeraude { --fond1:#1d4a3b; --fond2:#08201a; --texte:#f1f4ee; --doux:#c3d3c8; --or1:#f6e3a8; --or2:#c9a14a; --or3:#8a6a26; }
+  body.ivoire   { --fond1:#fffaf1; --fond2:#efe4d1; --texte:#2b2420; --doux:#6d5f52; --or1:#d9b45e; --or2:#a8812f; --or3:#6e521a; }
+  .or { background: linear-gradient(180deg, var(--or1), var(--or2) 55%, var(--or3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .haut { position: absolute; top: 215px; width: 100%; text-align: center; font-style: italic; font-size: 54px; }
+  .filet { width: 260px; height: 1px; margin: 22px auto 0; background: linear-gradient(90deg, transparent, var(--or2), transparent); }
+  .visuel { position: absolute; top: 350px; left: 110px; width: 860px; height: 1075px; border: 2px solid var(--or2);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .visuel img { width: 100%; height: 100%; display: block; }
+  .bas { position: absolute; top: 1462px; width: 100%; text-align: center; }
+  .appel { font-size: 34px; color: var(--doux); letter-spacing: .04em; }
+  .site { font-size: 60px; font-weight: 700; margin-top: 4px; }
+  .bio { display: inline-block; margin-top: 14px; padding: 8px 26px; border: 1px solid var(--or2); border-radius: 40px;
+    font-family: Inter, Arial, sans-serif; font-size: 26px; letter-spacing: .18em; text-transform: uppercase; color: var(--or1); }
+</style></head>
+<body>
+  <div class="haut"><span class="or"></span><div class="filet"></div></div>
+  <div class="visuel"><img alt=""></div>
+  <div class="bas"><div class="appel"></div><div class="site or"></div><div class="bio"></div></div>
+<script>
+  const p = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  document.body.className = p.theme || "nuit";
+  document.querySelector(".haut span").textContent = p.haut || "Le cadeau du jour";
+  document.querySelector(".appel").textContent = p.appel || "Trouve-le sur";
+  document.querySelector(".site").textContent = p.site || "trouveuncadeau.com";
+  document.querySelector(".bio").textContent = p.bio || "Lien en bio";
+  const img = document.querySelector(".visuel img");
+  window.pret = new Promise(r => { img.onload = r; img.onerror = r; img.src = p.image; }).then(() => document.fonts.ready);
+</script>
+</body></html>
