@@ -3,6 +3,11 @@
 Ce fichier est le mode d'emploi de l'agent TikTok. Toute session Claude qui travaille
 pour le compte TikTok de trouveuncadeau.com le lit en premier et le suit.
 
+**Compte TikTok d'IdéeSmart (décision d'Aby, 29 déc. 2026) : @trouveruncadeau**
+(nom affiché « IdéeSmart » à partir du 5 janv. 2027). L'ancien compte ideesmart.cadeaux
+n'est plus utilisé : ne rien y publier. Dans le Buffer IdéeSmart, le canal TikTok est
+trouveruncadeau (id 6b33e65cff36e1dda22cca2c).
+
 ## Mission
 
 Faire connaître le générateur d'idées cadeaux (https://trouveuncadeau.com) au Canada,
