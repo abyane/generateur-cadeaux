@@ -441,7 +441,7 @@ export function rediger(resultats, { tagAttendu, corrections, date, suspendu = f
       "## Non vérifiés cette fois",
       "",
       `Amazon a présenté une page anti-robot pour ${bloques.length} lien(s). ` +
-        "Ils seront revérifiés à la prochaine exécution.",
+        "Ils seront revérifiés à la prochaine vérification.",
       "",
     );
   }

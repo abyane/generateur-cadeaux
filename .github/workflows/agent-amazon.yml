@@ -1,10 +1,10 @@
 name: Agent Amazon affilié
 
-# Vérifie chaque jour les liens Amazon du site, propose les corrections sûres
-# dans une pull request et envoie un rapport chaque vendredi.
+# Vérifie une fois par mois (le 1er) les liens Amazon du site, propose les
+# corrections sûres dans une pull request et envoie le rapport le même jour.
 on:
   schedule:
-    - cron: "0 11 * * *" # 6 h à Montréal (heure normale)
+    - cron: "0 11 1 * *" # le 1er du mois, 6 h à Montréal (heure normale)
   workflow_dispatch:
     inputs:
       envoyer_rapport:
@@ -45,10 +45,12 @@ jobs:
             echo "problemes=$(jq .problemes "$RUNNER_TEMP/resume.json")"
             echo "corrections=$(jq .corrections "$RUNNER_TEMP/resume.json")"
             echo "date=$(jq -r .date "$RUNNER_TEMP/resume.json")"
-            if [ "$(TZ=America/Toronto date +%u)" = "5" ] || [ "${{ inputs.envoyer_rapport }}" = "true" ]; then
-              echo "vendredi=true"
+            # Exécution mensuelle : le rapport part à chaque vérification
+            # planifiée, et à la demande lors d'un lancement manuel.
+            if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.envoyer_rapport }}" = "true" ]; then
+              echo "envoyer=true"
             else
-              echo "vendredi=false"
+              echo "envoyer=false"
             fi
           } >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/rapport.md" >> "$GITHUB_STEP_SUMMARY"
@@ -74,7 +76,7 @@ jobs:
       - name: Tenir à jour le suivi
         env:
           GH_TOKEN: ${{ github.token }}
-          VENDREDI: ${{ steps.verif.outputs.vendredi }}
+          ENVOYER: ${{ steps.verif.outputs.envoyer }}
         run: |
           gh label create agent-amazon --color FF9900 --description "Agent Amazon affilié" 2>/dev/null || true
           numero=$(gh issue list --label agent-amazon --state open --json number --jq '.[0].number')
@@ -83,19 +85,19 @@ jobs:
               --assignee "${{ github.repository_owner }}" --body-file "$RUNNER_TEMP/rapport.md"
           else
             gh issue edit "$numero" --body-file "$RUNNER_TEMP/rapport.md"
-            if [ "$VENDREDI" = "true" ]; then
+            if [ "$ENVOYER" = "true" ]; then
               gh issue comment "$numero" --body-file "$RUNNER_TEMP/rapport.md"
             fi
           fi
 
       - name: Préparer le courriel
         id: courriel
-        if: steps.verif.outputs.vendredi == 'true'
+        if: steps.verif.outputs.envoyer == 'true'
         env:
           SMTP_SERVEUR: ${{ secrets.SMTP_SERVEUR }}
         run: echo "pret=$([ -n "$SMTP_SERVEUR" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - name: Envoyer le rapport du vendredi
+      - name: Envoyer le rapport mensuel
         if: steps.courriel.outputs.pret == 'true'
         uses: dawidd6/action-send-mail@v3
         with:
