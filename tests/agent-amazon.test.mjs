@@ -1,11 +1,13 @@
 // Tests de l'agent Amazon affilié, sans réseau : node --test tests/agent-amazon.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   analyserAdresseAmazon,
   correction,
   inventorier,
   liensDuneePage,
+  ouvrableSansClic,
   rediger,
   ressemblance,
   verifierLien,
@@ -46,78 +48,90 @@ test("rattache un lien au titre de sa carte", () => {
   assert.deepEqual(liensDuneePage(html, "p.html")[0].attendu, "Peignoir doux");
 });
 
-test("lien court valide", async () => {
-  const fetchImpl = faux({
-    "https://link.amazon/AAAAAAAAA": {
-      status: 301,
-      location: `https://www.amazon.ca/dp/B0ABCDEFGH?tag=${TAG}`,
-    },
-    [`https://www.amazon.ca/dp/B0ABCDEFGH?tag=${TAG}`]: { html: fiche("Peignoir doux en polaire") },
-  });
+const FICHE = "https://www.amazon.ca/dp/B0ABCDEFGH";
+const COURT = "https://link.amazon/AAAAAAAAA";
+const reference = { asin: "B0ABCDEFGH", titre: "Peignoir en polaire" };
+
+test("refuse toute adresse qui créerait un clic affilié", () => {
+  assert.equal(ouvrableSansClic(FICHE), true);
+  assert.equal(ouvrableSansClic(`${FICHE}?tag=${TAG}`), false);
+  assert.equal(ouvrableSansClic(COURT), false);
+  assert.equal(ouvrableSansClic("https://amzn.to/abc"), false);
+});
+
+test("lien court : lit la fiche de référence, jamais le lien", async () => {
+  // « faux » lève une erreur pour toute adresse autre que la fiche.
   const r = await verifierLien(
-    { url: "https://link.amazon/AAAAAAAAA", attendu: "Peignoir doux" },
-    { fetchImpl, tagAttendu: TAG },
+    { url: COURT, attendu: "Peignoir doux" },
+    { fetchImpl: faux({ [FICHE]: { html: fiche("Peignoir doux en polaire") } }), tagAttendu: TAG, reference },
   );
   assert.equal(r.statut, "ok");
   assert.equal(r.asin, "B0ABCDEFGH");
 });
 
-test("mauvais tag : corrigé en gardant le produit", async () => {
-  const fetchImpl = faux({
-    "https://link.amazon/AAAAAAAAA": {
-      status: 301,
-      location: "https://www.amazon.ca/dp/B0ABCDEFGH?tag=autre-20",
-    },
-    "https://www.amazon.ca/dp/B0ABCDEFGH?tag=autre-20": { html: fiche("Peignoir") },
-  });
-  const r = await verifierLien(
-    { url: "https://link.amazon/AAAAAAAAA", attendu: "Peignoir" },
-    { fetchImpl, tagAttendu: TAG },
+test("aucun lien du site n'est ouvert pendant une vérification complète", async () => {
+  const references = JSON.parse(
+    await readFile(new URL("../data/liens-amazon-reference.json", import.meta.url), "utf8"),
   );
-  assert.equal(r.statut, "tag");
-  assert.equal(correction(r, TAG), `https://www.amazon.ca/dp/B0ABCDEFGH?tag=${TAG}`);
+  const ouvertes = [];
+  const fetchImpl = async (url) => {
+    ouvertes.push(url);
+    return new Response(fiche("Produit"));
+  };
+  for (const lien of await inventorier()) {
+    await verifierLien(lien, { fetchImpl, tagAttendu: TAG, reference: references[lien.url] });
+  }
+  assert.ok(ouvertes.length >= 300);
+  assert.ok(ouvertes.every((u) => /^https:\/\/www\.amazon\.ca\/dp\/[A-Z0-9]{10}$/.test(u)));
 });
 
-test("lien court sans tag : signalé mais pas corrigé", () => {
-  const r = { statut: "tag", url: "https://link.amazon/AAAAAAAAA", asin: "B0ABCDEFGH", tagTrouve: null };
-  assert.equal(correction(r, TAG), null);
+test("ne suit pas une redirection vers une adresse affiliée", async () => {
+  const ouvertes = [];
+  const fetchImpl = async (url) => {
+    ouvertes.push(url);
+    return new Response("", { status: 301, headers: { location: `${FICHE}?tag=${TAG}` } });
+  };
+  const r = await verifierLien({ url: COURT, attendu: "Peignoir" }, { fetchImpl, tagAttendu: TAG, reference });
+  assert.equal(r.statut, "bloque");
+  assert.deepEqual(ouvertes, [FICHE]);
+});
+
+test("lien court absent de la référence : signalé sans rien ouvrir", async () => {
+  const r = await verifierLien(
+    { url: COURT, attendu: "Peignoir" },
+    { fetchImpl: faux({}), tagAttendu: TAG },
+  );
+  assert.equal(r.statut, "inconnu");
+  assert.deepEqual(r.details, []);
+});
+
+test("mauvais tag d'une adresse directe : corrigé en gardant le produit", async () => {
+  const r = await verifierLien(
+    { url: `${FICHE}?tag=autre-20`, attendu: "Peignoir" },
+    { fetchImpl: faux({ [FICHE]: { html: fiche("Peignoir") } }), tagAttendu: TAG },
+  );
+  assert.equal(r.statut, "tag");
+  assert.equal(correction(r, TAG), `${FICHE}?tag=${TAG}`);
 });
 
 test("produit retiré", async () => {
-  const url = `https://www.amazon.ca/dp/B0ABCDEFGH?tag=${TAG}`;
   const r = await verifierLien(
-    { url, attendu: "Peignoir" },
-    { fetchImpl: faux({ [url]: { status: 404 } }), tagAttendu: TAG },
+    { url: COURT, attendu: "Peignoir" },
+    { fetchImpl: faux({ [FICHE]: { status: 404 } }), tagAttendu: TAG, reference },
   );
   assert.equal(r.statut, "mort");
   assert.equal(correction(r, TAG), null);
 });
 
-test("produit changé depuis la dernière vérification", async () => {
-  const url = `https://www.amazon.ca/dp/B0ZZZZZZZZ?tag=${TAG}`;
-  const r = await verifierLien(
-    { url, attendu: "Peignoir" },
-    {
-      fetchImpl: faux({ [url]: { html: fiche("Peignoir") } }),
-      tagAttendu: TAG,
-      reference: { asin: "B0ABCDEFGH", titre: "Peignoir" },
-    },
-  );
-  assert.equal(r.statut, "change");
-});
-
-test("indisponible et page anti-robot", async () => {
-  const url = `https://www.amazon.ca/dp/B0ABCDEFGH?tag=${TAG}`;
-  const indispo = await verifierLien(
-    { url, attendu: "Peignoir" },
-    { fetchImpl: faux({ [url]: { html: fiche("Peignoir", "Actuellement indisponible.") } }), tagAttendu: TAG },
-  );
-  assert.equal(indispo.statut, "indisponible");
-  const bloque = await verifierLien(
-    { url, attendu: "Peignoir" },
-    { fetchImpl: faux({ [url]: { status: 503, html: "Enter the characters you see below captcha" } }), tagAttendu: TAG },
-  );
-  assert.equal(bloque.statut, "bloque");
+test("indisponible, titre sans rapport et page anti-robot", async () => {
+  const essai = (reponse) =>
+    verifierLien(
+      { url: COURT, attendu: "Peignoir" },
+      { fetchImpl: faux({ [FICHE]: reponse }), tagAttendu: TAG, reference },
+    );
+  assert.equal((await essai({ html: fiche("Peignoir", "Actuellement indisponible.") })).statut, "indisponible");
+  assert.equal((await essai({ html: fiche("Chargeur sans fil") })).statut, "doute");
+  assert.equal((await essai({ status: 503, html: "captcha" })).statut, "bloque");
 });
 
 test("ressemblance ignore accents et pluriels", () => {

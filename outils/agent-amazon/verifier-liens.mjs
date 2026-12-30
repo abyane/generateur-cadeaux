@@ -1,17 +1,22 @@
 #!/usr/bin/env node
-// Agent Amazon affilié : vérifie chaque lien Amazon du site.
+// Agent Amazon affilié : vérifie chaque produit Amazon du site, SANS JAMAIS OUVRIR
+// un lien affilié (link.amazon, amzn.to ou adresse Amazon avec « tag= »). Chaque
+// ouverture compterait comme un clic dans Amazon Partenaires, et les clics de robots
+// sont interdits par les règles du programme (section 6(s)).
 //
-// Pour chaque lien, il contrôle :
-//   1. que le lien répond (le lien court link.amazon redirige bien) ;
-//   2. qu'il mène à une fiche produit d'Amazon.ca encore disponible ;
-//   3. qu'il porte le bon identifiant d'affiliation (js/config.js) ;
-//   4. qu'il pointe toujours vers le même produit (ASIN) que la dernière fois,
-//      et que le titre de la fiche ressemble à l'idée annoncée sur le site.
+// Pour chaque lien, il trouve le produit (ASIN) dans l'adresse ou, pour un lien
+// court, dans data/liens-amazon-reference.json, puis lit la fiche sans identifiant
+// partenaire (https://www.amazon.ca/dp/<ASIN>) et contrôle :
+//   1. que la fiche existe encore et que le produit est disponible ;
+//   2. que son titre ressemble encore à l'idée annoncée et au titre de référence ;
+//   3. pour une adresse Amazon directe, qu'elle porte le bon identifiant
+//      d'affiliation (js/config.js), par simple lecture de l'adresse.
+// La redirection et l'identifiant d'un lien court ne sont pas vérifiés : cela
+// coûterait un clic. Un lien court absent de la référence est signalé.
 //
-// Il ne corrige lui-même que ce qui est sûr : un identifiant d'affiliation
-// manquant ou erroné. Un produit retiré ou changé n'est jamais remplacé
-// automatiquement : il est signalé, avec une recherche Amazon.ca prête à
-// l'emploi, pour qu'une personne choisisse le remplaçant.
+// Il ne corrige lui-même que ce qui est sûr : l'identifiant d'une adresse directe.
+// Un produit retiré n'est jamais remplacé automatiquement : il est signalé, avec
+// une recherche Amazon.ca prête à l'emploi, pour qu'une personne choisisse.
 //
 // Utilisation :
 //   node outils/agent-amazon/verifier-liens.mjs [--corriger] [--rapport chemin.md]
@@ -23,19 +28,17 @@ import { fileURLToPath } from "node:url";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const FICHIER_REFERENCE = "data/liens-amazon-reference.json";
-const NAVIGATEUR =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const NAVIGATEUR = "Mozilla/5.0 (compatible; agent-amazon-ideesmart; +https://trouveuncadeau.com)";
 const PAUSE_MS = 1500; // rester discret envers Amazon
 
 export const STATUTS = {
   ok: "OK",
   tag: "Identifiant d’affiliation manquant ou erroné",
-  mort: "Lien mort ou produit introuvable",
+  mort: "Produit introuvable",
   indisponible: "Produit actuellement indisponible",
-  change: "Le lien mène maintenant à un autre produit",
+  inconnu: "Produit du lien court non renseigné dans la référence",
   doute: "Titre de la fiche éloigné de l’idée annoncée",
-  pasFiche: "Le lien ne mène pas à une fiche produit",
+  pasFiche: "L’adresse ne mène pas à une fiche produit",
   bloque: "Non vérifiable (Amazon a bloqué la vérification)",
 };
 
@@ -203,7 +206,14 @@ export function lireFicheProduit(html) {
 
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Vrai si l'on peut ouvrir l'adresse sans créer de clic affilié. */
+export function ouvrableSansClic(adresse) {
+  const url = new URL(adresse);
+  return /(^|\.)amazon\.ca$/.test(url.hostname) && !url.searchParams.has("tag");
+}
+
 async function requete(fetchImpl, url, essais = 3) {
+  if (!ouvrableSansClic(url)) throw new Error("Adresse affiliée ou hors Amazon.ca : non ouverte");
   for (let essai = 1; ; essai += 1) {
     try {
       return await fetchImpl(url, {
@@ -222,93 +232,80 @@ async function requete(fetchImpl, url, essais = 3) {
   }
 }
 
-/** Suit les redirections et renvoie la dernière réponse et son adresse. */
-export async function suivre(fetchImpl, depart) {
+/** Lit une fiche en suivant ses redirections, jamais vers une adresse affiliée. */
+async function lireSansClic(fetchImpl, depart) {
   let url = depart;
-  for (let saut = 0; saut < 8; saut += 1) {
+  for (let saut = 0; saut < 5; saut += 1) {
     const reponse = await requete(fetchImpl, url);
     const suivante = reponse.headers.get("location");
     if (reponse.status >= 300 && reponse.status < 400 && suivante) {
       url = new URL(suivante, url).href;
       continue;
     }
-    return { reponse, url };
+    return reponse;
   }
   throw new Error("Trop de redirections");
 }
 
 export async function verifierLien(lien, { fetchImpl = fetch, tagAttendu, reference }) {
   const resultat = { ...lien, statut: "ok", details: [] };
-  let finale;
+  const direct = /(^|\.)amazon\.(ca|com)$/.test(new URL(lien.url).hostname);
+
+  if (direct) {
+    const infos = analyserAdresseAmazon(lien.url);
+    Object.assign(resultat, { asin: infos.asin, tagTrouve: infos.tag });
+    if (!/(^|\.)amazon\.ca$/.test(infos.hote)) {
+      resultat.details.push(`Le lien mène à ${infos.hote}, pas à Amazon.ca`);
+    }
+    if (infos.tag !== tagAttendu) {
+      resultat.statut = "tag";
+      resultat.details.push(
+        infos.tag ? `Tag trouvé : ${infos.tag} (attendu : ${tagAttendu})` : "Aucun tag d’affiliation",
+      );
+    }
+    if (infos.recherche !== null) {
+      resultat.details.push(`Page de recherche « ${infos.recherche} »`);
+      return resultat; // une recherche avec le bon tag est acceptable
+    }
+    if (!infos.asin) {
+      if (resultat.statut === "ok") resultat.statut = "pasFiche";
+      return resultat;
+    }
+  } else {
+    if (!reference?.asin) return { ...resultat, statut: "inconnu" };
+    resultat.asin = reference.asin;
+  }
+
+  // Un problème de tag déjà prouvé par l'adresse reste le statut affiché,
+  // sauf si le produit n'existe plus.
+  const signaler = (statut, detail) => {
+    if (resultat.statut === "ok" || statut === "mort") resultat.statut = statut;
+    if (detail) resultat.details.push(detail);
+    return resultat;
+  };
+
+  let reponse;
   try {
-    finale = await suivre(fetchImpl, lien.url);
+    reponse = await lireSansClic(fetchImpl, `https://www.amazon.ca/dp/${resultat.asin}`);
   } catch (erreur) {
-    return { ...resultat, statut: "mort", details: [`Erreur réseau : ${erreur.message}`] };
+    return signaler("bloque", `Fiche non lue : ${erreur.message}`);
   }
+  const fiche = lireFicheProduit(await reponse.text().catch(() => ""));
 
-  const { reponse, url } = finale;
-  resultat.urlFinale = url;
-  let infos;
-  try {
-    infos = analyserAdresseAmazon(url);
-  } catch {
-    return { ...resultat, statut: "mort", details: ["Adresse finale illisible"] };
+  if (reponse.status === 404 || reponse.status === 410 || (reponse.ok && fiche.introuvable)) {
+    return signaler("mort", `HTTP ${reponse.status}`);
   }
-  Object.assign(resultat, { asin: infos.asin, tagTrouve: infos.tag });
-
-  if (!/(^|\.)amazon\.ca$/.test(infos.hote)) {
-    resultat.details.push(`Le lien mène à ${infos.hote}, pas à Amazon.ca`);
-  }
-
-  // Le tag de la page d'arrivée fait foi. Pour un lien court, Amazon le garde
-  // dans l'adresse de redirection.
-  if (infos.tag !== tagAttendu) {
-    resultat.statut = "tag";
-    resultat.details.push(
-      infos.tag ? `Tag trouvé : ${infos.tag} (attendu : ${tagAttendu})` : "Aucun tag d’affiliation",
-    );
-  }
-
-  const html = await reponse.text().catch(() => "");
-  const fiche = lireFicheProduit(html);
-
-  if (reponse.status === 404 || reponse.status === 410 || fiche.introuvable) {
-    return { ...resultat, statut: "mort", details: [...resultat.details, `HTTP ${reponse.status}`] };
-  }
-  if (reponse.status === 503 || fiche.bloque || reponse.status === 429) {
-    // On garde un problème de tag s'il est déjà prouvé par l'adresse.
-    if (resultat.statut === "ok") resultat.statut = "bloque";
-    resultat.details.push(`HTTP ${reponse.status}, page anti-robot d’Amazon`);
-    return resultat;
-  }
-  if (reponse.status >= 400) {
-    return { ...resultat, statut: "mort", details: [...resultat.details, `HTTP ${reponse.status}`] };
-  }
-
-  if (infos.recherche !== null) {
-    resultat.details.push(`Page de recherche « ${infos.recherche} »`);
-    return resultat; // une recherche avec le bon tag est acceptable
-  }
-  if (!infos.asin) {
-    if (resultat.statut === "ok") resultat.statut = "pasFiche";
-    return resultat;
+  if (!reponse.ok || fiche.bloque || !fiche.titre) {
+    return signaler("bloque", `HTTP ${reponse.status}, fiche non lisible`);
   }
 
   resultat.titre = fiche.titre;
   resultat.score = ressemblance(lien.attendu, fiche.titre);
-
-  if (resultat.statut !== "ok") return resultat;
-
-  if (reference?.asin && reference.asin !== infos.asin) {
-    resultat.statut = "change";
-    resultat.details.push(
-      `Avant : ${reference.asin} « ${reference.titre ?? "?"} » ; maintenant : ${infos.asin}`,
-    );
-  } else if (fiche.indisponible) {
-    resultat.statut = "indisponible";
-  } else if (resultat.score === 0) {
-    resultat.statut = "doute";
+  if (fiche.indisponible) return signaler("indisponible");
+  if (reference?.asin === resultat.asin && ressemblance(reference.titre ?? "", fiche.titre) === 0) {
+    return signaler("doute", `Titre de référence : « ${reference.titre} »`);
   }
+  if (resultat.score === 0) return signaler("doute");
   return resultat;
 }
 
@@ -319,10 +316,6 @@ export async function verifierLien(lien, { fetchImpl = fetch, tagAttendu, refere
 /** Adresse corrigée, ou null si la correction demande un humain. */
 export function correction(resultat, tagAttendu) {
   if (resultat.statut !== "tag") return null;
-  const lienCourt = !/(^|\.)amazon\.(ca|com)$/.test(new URL(resultat.url).hostname);
-  // Un lien court sans aucun tag à l'arrivée peut venir d'une lecture
-  // incomplète de la redirection : on le signale sans y toucher.
-  if (lienCourt && !resultat.tagTrouve) return null;
   if (resultat.asin) return `https://www.amazon.ca/dp/${resultat.asin}?tag=${tagAttendu}`;
   try {
     const url = new URL(resultat.url);
@@ -377,7 +370,8 @@ export function rediger(resultats, { tagAttendu, corrections, date, suspendu = f
   const lignes = [
     `# Rapport de l’agent Amazon affilié, ${date}`,
     "",
-    `${resultats.length} liens vérifiés (identifiant attendu : \`${tagAttendu}\`).`,
+    `${resultats.length} liens contrôlés (identifiant attendu : \`${tagAttendu}\`), sans ouvrir ` +
+      "aucun lien affilié : ce contrôle ne compte aucun clic dans Amazon Partenaires.",
     "",
     "| Résultat | Nombre |",
     "| --- | --- |",
@@ -401,7 +395,7 @@ export function rediger(resultats, { tagAttendu, corrections, date, suspendu = f
   }
 
   const aRemplacer = resultats.filter((r) =>
-    ["mort", "indisponible", "change", "pasFiche"].includes(r.statut),
+    ["mort", "indisponible", "pasFiche"].includes(r.statut),
   );
   if (aRemplacer.length) {
     lignes.push(
@@ -419,6 +413,19 @@ export function rediger(resultats, { tagAttendu, corrections, date, suspendu = f
       );
     }
     lignes.push("");
+  }
+
+  const inconnus = resultats.filter((r) => r.statut === "inconnu");
+  if (inconnus.length) {
+    lignes.push(
+      "## Produit à renseigner",
+      "",
+      "Ajoute l’ASIN de ces liens courts dans `data/liens-amazon-reference.json`",
+      "(il se lit sur la fiche Amazon, dans l’adresse `/dp/…`).",
+      "",
+      ...inconnus.map((r) => `- **${r.attendu}** (${r.fichier}, ${r.lieu}) : ${r.url}`),
+      "",
+    );
   }
 
   const doutes = resultats.filter((r) => r.statut === "doute");
@@ -440,7 +447,7 @@ export function rediger(resultats, { tagAttendu, corrections, date, suspendu = f
     lignes.push(
       "## Non vérifiés cette fois",
       "",
-      `Amazon a présenté une page anti-robot pour ${bloques.length} lien(s). ` +
+      `Amazon n’a pas laissé lire la fiche de ${bloques.length} lien(s). ` +
         "Ils seront revérifiés à la prochaine vérification.",
       "",
     );
@@ -492,13 +499,11 @@ async function principal() {
     }
   }
 
-  // La référence ne retient que les produits vus en bon état, et garde
-  // l'ancien produit quand il a changé, pour que l'alerte se répète tant
-  // que personne n'a tranché.
+  // La référence associe chaque lien à son produit. Un lien court n'y entre
+  // qu'à la main ; une adresse directe y entre dès que sa fiche a été lue.
   for (const r of parUrl.values()) {
-    const connue = references[r.url];
-    if (r.asin && ["ok", "doute", "indisponible"].includes(r.statut) && connue?.asin !== r.asin) {
-      references[r.url] = { asin: r.asin, titre: r.titre ?? null, vuLe: date };
+    if (r.titre && ["ok", "doute", "indisponible"].includes(r.statut) && !references[r.url]?.titre) {
+      references[r.url] = { asin: r.asin, titre: r.titre, vuLe: date };
     }
   }
   for (const c of corrections) {
