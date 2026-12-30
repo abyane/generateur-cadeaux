@@ -103,7 +103,9 @@ def reel_facebook(video: str, legende: str) -> dict:
     with open(video, "rb") as f:
         v = appel("POST", f"{PAGE_ID}/videos", data={"description": legende, "published": "true", **jeton_page()},
                   files={"source": (os.path.basename(video), f, "video/mp4")})
-    lien = appel("GET", v["id"], params={"fields": "permalink_url", **jeton_page()}).get("permalink_url", "")
+    # La vidéo est déjà publiée ici : une lecture du lien refusée (vidéo trop récente) n'est pas un échec.
+    try: lien = appel("GET", v["id"], params={"fields": "permalink_url", **jeton_page()}).get("permalink_url", "")
+    except (SystemExit, requests.RequestException): lien = f"/reel/{v['id']}/"
     return {"video_id": v["id"], "lien": "https://www.facebook.com" + lien if lien.startswith("/") else lien}
 
 
