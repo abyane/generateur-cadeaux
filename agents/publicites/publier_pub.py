@@ -9,6 +9,7 @@ Chaque étape réussie est notée tout de suite dans publie.json : relancer ne p
 Une étape commencée sans résultat (« en cours ») n'est pas relancée : vérifier d'abord le compte.
 """
 import json, os, sys, urllib.request
+sys.dont_write_bytecode = True
 from datetime import datetime
 from zoneinfo import ZoneInfo
 D = "/mnt/project-files/publicites"
