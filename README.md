@@ -124,21 +124,26 @@ Le fichier `.github/workflows/agent-amazon.yml` lance le 1er de chaque mois à 6
 (heure de Montréal) l’agent `outils/agent-amazon/verifier-liens.mjs`. Il vérifie tous les
 liens Amazon du catalogue et des pages :
 
-- le lien répond et mène à une fiche Amazon.ca encore disponible ;
-- il porte l’identifiant d’affiliation de `js/config.js` ;
-- il mène toujours au même produit (ASIN) que la dernière fois
-  (`data/liens-amazon-reference.json`) et le titre de la fiche ressemble à l’idée
-  annoncée sur le site.
+- la fiche Amazon.ca du produit existe encore et le produit est disponible ;
+- le titre de la fiche ressemble à l’idée annoncée sur le site ;
+- une adresse Amazon directe porte l’identifiant d’affiliation de `js/config.js`.
+
+**Il n’ouvre jamais un lien affilié** (`link.amazon`, `amzn.to`, adresse avec `tag=`) :
+chaque ouverture compterait comme un clic dans Amazon Partenaires, et les clics de
+robots sont interdits par les règles du programme (section 6(s)). Il lit la fiche
+`https://www.amazon.ca/dp/<ASIN>`, avec l’ASIN noté pour chaque lien court dans
+`data/liens-amazon-reference.json`. **Pour tout nouveau lien court, ajoute son ASIN
+dans ce fichier** ; sinon le rapport le signale. La redirection des liens courts
+n’est donc plus vérifiée.
 
 Ce qu’il fait de ses constats :
 
 - **Identifiant manquant ou erroné** : il corrige le lien en gardant le même
   produit et ouvre une pull request « Agent Amazon : liens affiliés à corriger ».
   Rien n’est mis en ligne avant que tu la fusionnes.
-- **Produit retiré, indisponible ou changé** : il ne choisit jamais un produit à
+- **Produit retiré ou indisponible** : il ne choisit jamais un produit à
   ta place. Il le signale avec une recherche Amazon.ca qui porte déjà ton
-  identifiant. Quand tu remplaces le lien, l’alerte disparaît d’elle-même.
-  Si le nouveau produit d’un lien court te convient, retire sa ligne de
+  identifiant. Quand tu remplaces le lien, ajoute l’ASIN du nouveau produit dans
   `data/liens-amazon-reference.json`.
 - **Rapport** : à chaque vérification mensuelle, le ticket « Vigie des liens
   Amazon » est mis à jour, le rapport y est ajouté en commentaire et envoyé par
