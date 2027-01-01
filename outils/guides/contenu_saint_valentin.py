@@ -53,7 +53,7 @@ GUIDES = [
             ("choix", "sv-a-deux", "À partager à deux",
              "Le meilleur cadeau, c'est parfois du temps ensemble. Ces idées créent un moment à deux.",
              [
-                 ("jeux-de-societe-04-01", "Horrified, un jeu coopératif : vous affrontez ensemble les monstres des vieux films d'horreur."),
+                 ("jeux-de-societe-04-01", "Horrified: American Monsters, un jeu coopératif : vous affrontez ensemble des créatures des légendes américaines, comme Bigfoot."),
                  ("ensemble-de-preparation-de-sushi-a-la-maison", "Un souper de Saint-Valentin à préparer ensemble, sans réservation au restaurant."),
                  ("appareil-photo-instantane-compact-de-voyage", "Pour garder des souvenirs à coller sur le frigo ou dans un album."),
                  ("carte-du-monde-a-gratter-encadrable", "Pour gratter les pays déjà visités ensemble et rêver aux prochains voyages."),
