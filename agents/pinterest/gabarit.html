@@ -89,7 +89,7 @@
   /* Version illustrée (champ « illustration ») : dessin au trait maison du produit, sans cadre autour des raisons */
   .illustration { display: none; }
   .illustree { padding-top: 92px; }
-  .illustree .illustration { display: block; position: relative; width: 480px; height: 400px; margin-top: 26px; flex: none; }
+  .illustree .illustration { display: block; position: relative; width: 480px; height: 400px; margin-top: 26px; flex: none; overflow: visible; }
   .illustree h1 { margin-top: 20px; font-size: 84px; }
   .t-velours.illustree h1 { font-size: 78px; }
   .illustree .sous { margin-top: 24px; }
@@ -219,8 +219,53 @@
       <circle class="p" cx="212" cy="184" r="19"/><circle class="p" cx="258" cy="184" r="19"/>
       <path class="p" d="M176 284 C176 236 190 212 212 212 C224 212 232 220 235 230 C238 220 246 212 258 212 C280 212 294 236 294 284Z"/><path class="f" d="M235 230 V284"/>
       ${coeurDessin(235, 142, 0.5)}<path d="M96 326 H396"/>`,
+    aquarelle: () => `<path class="c" d="M92 214 L300 190 L322 312 L112 336Z"/>
+      <path class="p" d="M146 292 C132 262 166 236 196 250 C212 222 262 228 264 258 C284 272 268 298 240 294 C214 312 168 314 146 292Z"/>${coeurDessin(206, 270, 0.5, "c")}
+      <g transform="rotate(-8 150 130)">${[104, 158, 212].map((x, i) => `<path class="${i === 1 ? "p" : "c"}" d="M${x} 84 H${x + 38} L${x + 32} 168 H${x + 6}Z"/><path class="p" d="M${x + 10} 168 H${x + 28} V186 H${x + 10}Z"/><path class="f" d="M${x} 94 H${x + 38} M${x + 6} 124 H${x + 32} M${x + 7} 138 H${x + 31}"/>`).join("")}</g>
+      <g transform="rotate(24 360 200)"><path class="c" d="M353 62 C353 52 367 52 367 62 L370 216 H350Z"/><path class="p" d="M349 216 H371 V250 H349Z"/><path class="c" d="M349 250 H371 C378 276 366 290 360 306 C354 290 342 276 349 250Z"/><path class="f" d="M360 258 V290"/></g>`,
+    plateau: () => {
+      const pion = (x, y, c) => `<path class="${c}" d="M${x - 24} ${y} C${x - 24} ${y - 16} ${x - 12} ${y - 30} ${x - 10} ${y - 50} H${x + 10} C${x + 12} ${y - 30} ${x + 24} ${y - 16} ${x + 24} ${y}Z"/><circle class="${c}" cx="${x}" cy="${y - 64}" r="19"/>`;
+      return `<path class="p" d="M70 304 L128 196 H352 L410 304 V320 H70Z"/><path class="c" d="M70 304 L128 196 H352 L410 304Z"/>
+      <path class="f" d="M98 292 L142 208 H338 L382 292Z M206 208 L194 292 M274 208 L286 292 M122 248 H358"/>
+      ${pion(168, 272, "p")}${pion(312, 272, "p")}
+      <path class="f" d="M196 138 C220 104 260 104 284 138" stroke-dasharray="2 9"/>${coeurDessin(240, 96, 0.8)}
+      <g transform="rotate(-8 240 268)"><rect class="c" x="222" y="248" width="38" height="38" rx="7"/><circle class="p" cx="232" cy="258" r="2"/><circle class="p" cx="241" cy="267" r="2"/><circle class="p" cx="250" cy="276" r="2"/></g>`;
+    },
+    compresse: () => {
+      const m = (c) => `<path d="M-142 -6 C-160 -10 -172 -18 -182 -30 M142 -6 C160 -10 172 -18 182 -30"/><path class="${c}" d="M-142 -6 C-142 -46 -106 -56 -66 -54 C-38 -52 -20 -42 0 -42 C20 -42 38 -52 66 -54 C106 -56 142 -46 142 -6 C142 38 110 58 70 56 C38 54 24 18 0 18 C-24 18 -38 54 -70 56 C-110 58 -142 38 -142 -6Z"/>
+        <path class="f" d="M-126 -6 C-126 -32 -98 -40 -66 -38 C-38 -36 -20 -26 0 -26 C20 -26 38 -36 66 -38 C98 -40 126 -32 126 -6 C126 26 102 42 70 40 C46 38 30 2 0 2 C-30 2 -46 38 -70 40 C-102 42 -126 26 -126 -6Z"/>`;
+      const perles = [[-98, -8], [-78, 12], [-76, -18], [-54, -4], [-96, 16], [98, -8], [78, 12], [76, -18], [54, -4], [96, 16]].map(([x, y]) => `<circle class="c" cx="${x}" cy="${y}" r="6"/>`).join("");
+      return `<g transform="translate(240 142) rotate(-5) scale(.86)">${m("c")}</g><g transform="translate(240 244) rotate(4) scale(.95)">${m("p")}${perles}</g>${coeurDessin(240, 62, 0.45)}<path class="f" d="M150 334 H330"/>`;
+    },
+    portefeuille: () => `<g transform="rotate(-6 240 210)"><path class="c" d="M136 142 L150 92 L338 92 L338 150Z"/><path class="p" d="M128 152 L138 114 H352 V160Z"/><path class="f" d="M160 128 H214"/>
+      <rect class="c" x="102" y="138" width="276" height="176" rx="18"/><path class="f" stroke-dasharray="8 8" d="M116 152 H364 V300 H116Z"/>
+      <path class="f" d="M102 300 C98 312 104 322 120 322 H362 C374 322 380 314 378 302"/>${coeurDessin(322, 262, 0.7)}</g><path class="f" d="M110 340 H370"/>`,
+    calligraphie: () => `<path class="c" d="M76 176 L286 152 L306 312 L96 336Z"/>
+      <path class="f" d="M108 290 L282 270 M111 312 L240 297"/>
+      <path d="M112 246 C132 190 156 196 142 226 C130 252 148 254 164 232 C178 212 190 214 182 232 C176 248 190 250 204 232 C222 206 246 214 240 232"/>
+      <g transform="rotate(38 268 160)"><path class="p" d="M260 -14 C260 -24 276 -24 276 -14 L280 128 H256Z"/><path class="c" d="M256 128 H280 L278 156 C278 176 270 190 268 210 C266 190 258 176 258 156Z"/><circle class="p" cx="268" cy="158" r="4"/><path class="f" d="M268 164 V204"/></g>
+      ${[0, 34, 68].map((x) => `<g transform="translate(${322 + x} 0)"><path class="c" d="M0 250 C0 242 20 242 20 250 V318 H0Z"/><path class="p" d="M0 276 H20 V318 H0Z"/><path class="f" d="M5 244 V236 H15 V244"/></g>`).join("")}`,
+    piquenique: () => `<path class="p" d="M58 312 L132 232 H348 L422 312Z"/><path class="f" d="M95 272 H385 M76 292 H404 M114 252 H366 M180 232 L140 312 M240 232 V312 M300 232 L340 312"/>
+      <path d="M152 178 C152 92 280 92 280 178"/><path d="M166 178 C166 110 266 110 266 178"/>
+      <path class="c" d="M132 178 H300 L286 276 H146Z"/><path class="p" d="M122 162 H310 V186 H122Z"/><path class="f" d="M140 208 H296 M143 232 H292 M145 254 H289 M174 186 L180 276 M216 186 V276 M258 186 L252 276"/>
+      <path class="c" d="M326 184 H368 C370 216 362 232 347 232 C332 232 324 216 326 184Z"/><path d="M347 232 V272 M330 274 H364"/><path class="p" d="M328 202 H366 C365 220 358 230 347 230 C336 230 329 220 328 202Z"/>${coeurDessin(347, 150, 0.45)}`,
+    voyage: () => `<g transform="rotate(-7 220 210)"><rect class="p" x="118" y="82" width="214" height="252" rx="14"/><rect class="c" x="110" y="74" width="214" height="252" rx="14"/><path class="f" d="M136 74 V326"/>
+      <circle class="p" cx="230" cy="176" r="52"/><path class="f" d="M178 176 H282 M230 124 C200 150 200 202 230 228 C260 202 260 150 230 124 M188 148 C214 158 246 158 272 148 M188 204 C214 194 246 194 272 204"/>
+      <path class="f" d="M186 262 H274 M200 280 H260"/><path d="M304 74 V326"/></g>
+      <path class="f" stroke-dasharray="3 10" d="M82 300 C60 200 90 104 190 70 C260 46 330 54 372 92"/>
+      <g transform="translate(384 104) rotate(42) scale(1.25)"><path class="c" d="M30 0 C26 -6 14 -6 8 -6 L-10 -30 H-18 L-8 -6 H-24 L-32 -15 H-38 L-33 0 L-38 15 H-32 L-24 6 H-8 L-18 30 H-10 L8 6 C14 6 26 6 30 0Z"/></g>${coeurDessin(378, 264, 0.6)}`,
   };
-  const cadreDessin = `<circle cx="240" cy="200" r="192" fill="var(--halo)"/>
+  // Rameaux dorés de chaque côté du médaillon.
+  const rameau = (() => {
+    let s = "";
+    for (let a = 24; a <= 116; a += 11.5) {
+      const r = 212, x = 240 + r * Math.sin((a * Math.PI) / 180), y = 200 + r * Math.cos((a * Math.PI) / 180), t = 1.05 - a / 260;
+      for (const d of [-32, 32]) s += `<path transform="translate(${x} ${y}) rotate(${-a + d}) scale(${t})" d="M0 0 C9 -7 20 -7 29 0 C20 7 9 7 0 0Z"/>`;
+    }
+    const pt = (a) => `${240 + 212 * Math.sin((a * Math.PI) / 180)} ${200 + 212 * Math.cos((a * Math.PI) / 180)}`;
+    return `<g fill="#c9a45c"><g id="ram">${s}<path d="M${pt(18)} A212 212 0 0 0 ${pt(120)}" fill="none" stroke="#c9a45c" stroke-width="1.5"/></g><use href="#ram" transform="translate(480 0) scale(-1 1)"/></g>`;
+  })();
+  const cadreDessin = rameau + `<circle cx="240" cy="200" r="192" fill="var(--halo)"/>
     <circle cx="240" cy="200" r="192" fill="none" stroke="#c9a45c" stroke-width="2"/><circle cx="240" cy="200" r="182" fill="none" stroke="#c9a45c" stroke-width="1" opacity=".5"/>`;
   const styleDessin = `<style>#illustration g.dessin *{stroke:var(--trait-dessin);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
     #illustration g.dessin .p{fill:var(--plein)}#illustration g.dessin .c{fill:var(--clair)}#illustration g.dessin .f{stroke-width:2;opacity:.85}</style>`;

@@ -41,6 +41,8 @@ Aby a autorisé la fusion autonome dans GitHub (21 déc. 2026) : l'agent fusionn
 - Description : terminer par « Lien affilié Amazon.ca sur le site. »
 - **Style haut de gamme, toujours plus soigné** (demande d’Aby, 24 déc.) : thèmes `velours` (bordeaux, or, serif italique) et `poudre` (rose poudré, bordeaux, filets dorés), en alternance. Textes courts et élégants, aucune surcharge. Chaque lot doit être au moins aussi beau que le précédent : regarder les images, corriger tout ce qui déborde, chevauche ou fait « bon marché », et améliorer le gabarit quand une idée rend l’ensemble plus raffiné.
 - **Version illustrée** (depuis le lot du 5 janvier 2027) : champ `illustration` = clé d’un dessin au trait maison du produit dans `gabarit.html` (objet `illustrations`), avec 3 points courts. Dessiner un nouveau motif pour chaque nouveau produit ; il doit ressembler au produit réel, sans marque ni logo.
+- **Avant de dessiner ou d’écrire**, lire le vrai titre du produit dans `data/liens-amazon-reference.json` (contenu de l’ensemble, pour qui) : ne dessiner comme produit que ce qui est dans la boîte. Ne jamais ouvrir un lien `link.amazon`, même avec `curl` (chaque ouverture compte comme un clic affilié).
+- Depuis le lot du 12 janvier 2027 : rameaux de laurier dorés autour du médaillon (automatiques avec `illustration`).
 - Varier : elle, lui, à deux, moins de 25 $, cocooning, amis et famille ; ne jamais reprendre un produit déjà épinglé.
 
 ## Rejoindre le plus de monde au Canada
