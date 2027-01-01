@@ -88,6 +88,12 @@ Les Reels du mardi et du samedi gardent le format 4 idées.
    `node agents/facebook-instagram/rendre_visuel.js contenu.json visuel.png`
 5. Regarder l'image rendue : texte lisible, rien de coupé, orthographe correcte.
 6. Publier : `python agents/facebook-instagram/publier.py visuel.png legende.txt`
+   **Depuis le 3 janv. 2027 (rapport du 1er janv. : les images ont une portée nulle sans
+   abonnés, les vidéos touchent 70 à 120 comptes)** : le produit en vedette sort aussi en
+   courte vidéo. Rendre la story (6 bis), puis
+   `sh agents/facebook-instagram/animer_vedette.sh story.png <musique en rotation> vedette.mp4`,
+   la pousser sur `claude/medias-reels` (`medias-reels/AAAA-MM-JJ.mp4`) et publier
+   `publier.py --reel vedette.mp4 legende.txt <URL>` à la place de l'image.
 6 bis. **Story Instagram de chaque publication (Aby, 29 déc. 2026)** : chaque produit
    publié (image du jour, Reel ou publicité produit) est aussi mis en story sur @ideesmart_,
    qui renvoie au **site** (trouveuncadeau.com, lien en bio). L'API ne permet pas
